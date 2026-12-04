@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { normalizeProof, orderFieldsSchema, orderItemSchema, priceOrder, validateProof } from "./order-logic";
+import { stockProblem } from "./inventory-logic";
 
 type SubmitResult = { ok: true; orderRef: string; subtotal: number; shipping: number; total: number; emailStatus: "sent" | "suppressed" | "unavailable" } | { ok: false; error: string };
 
@@ -53,6 +54,9 @@ export const submitOrder = createServerFn({ method: "POST" })
     // Visitors cannot read or write orders directly; this public checkout writes with server privileges
     // after validating every field and recomputing prices from the catalog.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const inventory = await supabaseAdmin.from("usa_inventory").select("slug, vials_left").order("slug").limit(100);
+    const stockError = stockProblem(priced.lines, inventory.error || !inventory.data ? null : Object.fromEntries(inventory.data.map((row) => [row.slug, row.vials_left])));
+    if (stockError) return { ok: false, error: stockError };
     const f = fields.data;
     // Limit this public trigger using existing order events, not an email queue/table.
     // Fail closed for email only: email issues must never prevent saving an order.
@@ -85,6 +89,7 @@ export const submitOrder = createServerFn({ method: "POST" })
       zip: f.zip,
       items: priced.lines,
       subtotal: priced.subtotal,
+      discount: priced.discount,
       shipping: priced.shipping,
       processing_fee: priced.processingFee,
       total: priced.total,
@@ -102,7 +107,9 @@ export const submitOrder = createServerFn({ method: "POST" })
         ok: false,
         error: duplicate
           ? "This order reference was already submitted. Refresh the page to start a new order."
-          : "We couldn't save your order. Please try again.",
+          : insert.error.message?.startsWith("Insufficient USA stock:")
+            ? "Some USA vials just sold out or there are fewer left than requested. Please update your cart."
+            : "We couldn't save your order. Please try again.",
       };
     }
 

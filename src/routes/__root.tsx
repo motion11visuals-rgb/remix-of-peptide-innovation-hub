@@ -17,6 +17,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/lib/cart";
+import { InventoryProvider, inventoryOptions } from "@/lib/inventory";
 import { CartSheet } from "@/components/site/CartSheet";
 import { ResearchGate } from "@/components/site/ResearchGate";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -83,6 +84,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
+  loader: async ({ context }) => ({ inventory: await context.queryClient.ensureQueryData(inventoryOptions) }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -128,9 +130,11 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { inventory } = Route.useLoaderData();
 
   return (
     <QueryClientProvider client={queryClient}>
+      <InventoryProvider initialCounts={inventory}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <CartProvider>
         <div className="flex min-h-screen flex-col">
@@ -146,6 +150,7 @@ function RootComponent() {
         <Toaster theme="dark" />
         <Analytics />
       </CartProvider>
+      </InventoryProvider>
     </QueryClientProvider>
   );
 }

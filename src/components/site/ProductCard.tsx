@@ -4,8 +4,10 @@ import { VialImage } from "./VialImage";
 import { isSoldOut, startingPrice, type Product } from "@/lib/products";
 import { SalePrice } from "@/components/site/SalePrice";
 import { cn } from "@/lib/utils";
+import { useLiveProduct } from "@/lib/inventory";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product: catalogProduct }: { product: Product }) {
+  const product = useLiveProduct(catalogProduct);
   const soldOut = isSoldOut(product);
   return (
     <Link
@@ -40,8 +42,8 @@ export function ProductCard({ product }: { product: Product }) {
           <ArrowUpRight className="size-5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
         </div>
         <p className="text-sm text-muted-foreground">{product.summary}</p>
-        {!soldOut && product.vialsLeft !== undefined && (
-          <p className="text-sm font-semibold text-primary">Only {product.vialsLeft} vials left · USA warehouse</p>
+        {product.vialsLeft !== undefined && (
+          <p className="text-sm font-semibold text-primary">{product.vialsLeft > 0 ? `Only ${product.vialsLeft} vials left` : "0 vials left"} · USA warehouse</p>
         )}
         <div className="mt-auto flex items-baseline justify-between pt-4">
           <span className="font-mono text-xs text-muted-foreground">CAS {product.cas}</span>

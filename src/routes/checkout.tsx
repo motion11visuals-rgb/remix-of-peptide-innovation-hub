@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
+import { inventoryOptions, useInventory } from "@/lib/inventory";
+import { stockProblem } from "@/lib/inventory-logic";
 import { Check, CheckCircle2, Copy, ImageUp, Loader2, ShieldCheck, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -63,6 +66,8 @@ function CopyField({ value, display }: { value: string; display: string }) {
 
 function Checkout() {
   const cart = useCart();
+  const queryClient = useQueryClient();
+  const stockError = stockProblem(cart.lines, useInventory());
   const send = useServerFn(submitOrder);
   const [orderRef, setOrderRef] = useState("");
   const [method, setMethod] = useState<PaymentMethodId>("zelle");
@@ -116,6 +121,10 @@ function Checkout() {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!selected) return;
+    if (stockError) {
+      toast.error(stockError);
+      return;
+    }
     if (!agreed) {
       toast.error("Please accept the research-use-only terms.");
       return;
@@ -142,6 +151,7 @@ function Checkout() {
     setSubmitting(true);
     try {
       const res = await send({ data: fd });
+      await queryClient.invalidateQueries({ queryKey: inventoryOptions.queryKey });
       if (!res.ok) {
         toast.error(res.error);
         return;
@@ -200,6 +210,7 @@ function Checkout() {
     <div className="mx-auto max-w-7xl px-6 pt-16">
       <p className="eyebrow">Checkout</p>
       <h1 className="mt-3 text-5xl font-semibold text-foreground">Complete your order</h1>
+      {stockError && <p role="alert" className="mt-6 text-sm font-semibold text-destructive">{stockError} <Link to="/products" className="underline">Return to catalog</Link></p>}
 
       <form onSubmit={onSubmit} className="mt-12 grid gap-12 lg:grid-cols-5">
         <div className="space-y-10 lg:col-span-3">
@@ -419,7 +430,7 @@ function Checkout() {
                 <Link to="/terms" target="_blank" rel="noopener" className="text-primary underline">Terms & Conditions</Link>, <Link to="/research-use-only" target="_blank" rel="noopener" className="text-primary underline">Research Use Only Policy</Link>, <Link to="/shipping-policy" target="_blank" rel="noopener" className="text-primary underline">Shipping Policy</Link>, and <Link to="/return-policy" target="_blank" rel="noopener" className="text-primary underline">Return Policy</Link>, and acknowledge the <Link to="/privacy-policy" target="_blank" rel="noopener" className="text-primary underline">Privacy Policy</Link>.
               </div>
             </div>
-            <Button type="submit" variant="gold" size="xl" className="mt-6 w-full" disabled={submitting || !orderRef}>
+            <Button type="submit" variant="gold" size="xl" className="mt-6 w-full" disabled={submitting || !orderRef || Boolean(stockError)}>
               {submitting ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
               {submitting ? "Submitting…" : "Submit order"}
             </Button>

@@ -11,17 +11,20 @@ import { BRAND, PRODUCTS, formatPrice, getProduct, isSizeAvailable, isSoldOut } 
 import { cn } from "@/lib/utils";
 import { SalePrice } from "@/components/site/SalePrice";
 import { productHead } from "@/lib/product-seo";
+import { inventoryOptions, useLiveProduct } from "@/lib/inventory";
+import { withLiveStock } from "@/lib/inventory-logic";
 
 export const Route = createFileRoute("/products/$slug")({
   staticData: { sitemap: true },
-  loader: ({ params }) => {
+  loader: async ({ params, context }) => {
     const product = getProduct(params.slug);
     if (!product) throw notFound();
-    return { product };
+    const inventory = await context.queryClient.ensureQueryData(inventoryOptions);
+    return { product, inventory };
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Product not found — Synthesia Labs" }, { name: "robots", content: "noindex" }] };
-    return productHead(loaderData.product);
+    return productHead(withLiveStock(loaderData.product, loaderData.inventory));
   },
   notFoundComponent: () => (
     <div className="mx-auto max-w-xl px-6 py-32 text-center">
@@ -33,7 +36,8 @@ export const Route = createFileRoute("/products/$slug")({
 });
 
 function ProductPage() {
-  const { product } = Route.useLoaderData();
+  const { product: catalogProduct } = Route.useLoaderData();
+  const product = useLiveProduct(catalogProduct);
   const soldOut = isSoldOut(product);
   const [size, setSize] = useState(() => {
     const i = product.sizes.findIndex((s) => isSizeAvailable(product, s.label));
@@ -41,6 +45,8 @@ function ProductPage() {
   });
   const [qty, setQty] = useState(1);
   const cart = useCart();
+  const alreadyInCart = cart.lines.filter((line) => line.slug === product.slug).reduce((sum, line) => sum + line.qty, 0);
+  const canAdd = product.vialsLeft === undefined ? MAX_QTY : Math.max(0, product.vialsLeft - alreadyInCart);
   const current = product.sizes[size];
   const currentAvailable = !!current && isSizeAvailable(product, current.label);
   const related = PRODUCTS.filter((p) => p.slug !== product.slug && p.category === product.category).slice(0, 3);
@@ -66,8 +72,8 @@ function ProductPage() {
           <p className="eyebrow">{product.category}</p>
           <h1 className="mt-3 text-5xl font-semibold text-foreground md:text-6xl">{product.name}</h1>
           <p className="mt-2 text-lg text-muted-foreground">{product.fullName}</p>
-          {!soldOut && product.vialsLeft !== undefined && (
-            <p className="mt-4 text-base font-semibold text-primary">Only {product.vialsLeft} vials left · USA warehouse</p>
+          {product.vialsLeft !== undefined && (
+            <p className="mt-4 text-base font-semibold text-primary">{product.vialsLeft > 0 ? `Only ${product.vialsLeft} vials left` : "0 vials left"} · USA warehouse</p>
           )}
           <p className="mt-6 text-foreground/85">{product.description}</p>
 
@@ -123,7 +129,8 @@ function ProductPage() {
               <span className="w-10 text-center font-display text-foreground">{qty}</span>
               <button
                 aria-label="Increase quantity"
-                onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))}
+                disabled={qty >= canAdd || soldOut}
+                onClick={() => setQty((q) => Math.min(MAX_QTY, canAdd, q + 1))}
                 className="grid h-full w-11 place-items-center text-muted-foreground hover:text-foreground"
               >
                 <Plus className="size-4" />
@@ -132,9 +139,9 @@ function ProductPage() {
             <Button
               variant="gold"
               size="xl"
-              disabled={!currentAvailable}
+              disabled={!currentAvailable || qty > canAdd}
               onClick={() => {
-                if (!current || !currentAvailable) return;
+                if (!current || !currentAvailable || qty > canAdd) return;
                 cart.add({ slug: product.slug, size: current.label, qty });
                 toast.success(`Added ${product.name} ${current.label} × ${qty}`, {
                   action: { label: "View cart", onClick: () => cart.setOpen(true) },

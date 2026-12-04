@@ -1,4 +1,6 @@
 # Requested updates
+- [x] Decrease USA vial stock atomically for saved orders and show live counts; verified a two-vial order changes Reta from 10 to 8 and restored test stock to 10.
+- [ ] Activate live inventory on the separate Vercel database — blocked on the owner running usa-live-inventory-setup.sql in that database and redeploying Vercel.
 - [x] Update order reads and approvals to verify the owner's token with getUser against the browser's paired connection; token/configuration regression tests pass.
 - [ ] Confirm orders load on the live Vercel site after redeployment — blocked on the external deployment and an owner sign-in; preview owner verification also awaits owner sign-in.
 - [x] Add and verify automatic order-details email with shipping label pending notice; checkout test AU-98UMGE saved and a sent event confirmed for the owner's Gmail.

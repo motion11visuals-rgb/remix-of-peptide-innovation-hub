@@ -22,6 +22,7 @@ export type Database = {
           id: string
           organization: string | null
         }
+        ComputedFields: never
         Insert: {
           consented_at?: string
           created_at?: string
@@ -45,9 +46,10 @@ export type Database = {
           city: string
           created_at: string
           customer_name: string
+          discount: number
           email: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           lab_tools_total: number
           notes: string | null
           order_ref: string
@@ -65,15 +67,17 @@ export type Database = {
           total: number | null
           zip: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           affiliation?: string | null
           city: string
           created_at?: string
           customer_name: string
+          discount?: number
           email: string
           id?: string
-          items: Json
+          items: NonNullable<Json>
           lab_tools_total?: number
           notes?: string | null
           order_ref: string
@@ -97,9 +101,10 @@ export type Database = {
           city?: string
           created_at?: string
           customer_name?: string
+          discount?: number
           email?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           lab_tools_total?: number
           notes?: string | null
           order_ref?: string
@@ -119,12 +124,29 @@ export type Database = {
         }
         Relationships: []
       }
+      usa_inventory: {
+        Row: {
+          slug: string
+          vials_left: number
+        }
+        ComputedFields: never
+        Insert: {
+          slug: string
+          vials_left: number
+        }
+        Update: {
+          slug?: string
+          vials_left?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]

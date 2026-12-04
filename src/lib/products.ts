@@ -17,7 +17,7 @@ export type Product = {
   featured?: boolean;
   /** Whole product is out of stock; every size shows as sold out. */
   soldOut?: boolean;
-  /** Owner-reported USA vial count across sizes; display only, not live inventory. */
+  /** Tracks USA inventory across sizes; initial owner count, replaced with live database stock in the UI. */
   vialsLeft?: number;
   /** Former price shown struck through. */
   compareAt?: number;

@@ -13,6 +13,7 @@ const storage = vi.hoisted(() => ({
   insert: vi.fn().mockResolvedValue({ error: null }),
   remove: vi.fn().mockResolvedValue({ error: null }),
   recent: vi.fn().mockResolvedValue({ error: null, count: 0 }),
+  inventory: vi.fn().mockResolvedValue({ error: null, data: [{ slug: "retatrutide", vials_left: 10 }] }),
   sendEmail: vi.fn().mockResolvedValue({ sent: true }),
 }));
 
@@ -22,7 +23,9 @@ vi.mock("@tanstack/react-start", () => ({
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     storage: { from: () => ({ upload: storage.upload, remove: storage.remove }) },
-    from: () => ({ insert: storage.insert, select: () => ({ eq: () => ({ gte: storage.recent }) }) }),
+    from: (table: string) => table === "usa_inventory"
+      ? { select: () => ({ order: () => ({ limit: storage.inventory }) }) }
+      : { insert: storage.insert, select: () => ({ eq: () => ({ gte: storage.recent }) }) },
   },
 }));
 vi.mock("./email-templates/send-email", () => ({ sendTemplateEmail: storage.sendEmail }));
@@ -47,6 +50,7 @@ describe("payment screenshot submission", () => {
     storage.insert.mockResolvedValue({ error: null });
     storage.recent.mockResolvedValue({ error: null, count: 0 });
     storage.sendEmail.mockResolvedValue({ sent: true });
+    storage.inventory.mockResolvedValue({ error: null, data: [{ slug: "retatrutide", vials_left: 10 }] });
   });
 
   it("normalizes a phone screenshot with missing MIME type before uploading and saving", async () => {
@@ -54,6 +58,20 @@ describe("payment screenshot submission", () => {
     expect(result.ok).toBe(true);
     expect(storage.upload).toHaveBeenCalledWith(expect.stringMatching(/^AU-ABCDEF\//), expect.objectContaining({ type: "image/png" }), { contentType: "image/png", upsert: false });
     expect(storage.insert).toHaveBeenCalledTimes(1);
+    expect(storage.insert).toHaveBeenCalledWith(expect.objectContaining({ discount: 0 }));
+  });
+  it("rejects insufficient USA stock before uploading payment proof", async () => {
+    storage.inventory.mockResolvedValueOnce({ error: null, data: [{ slug: "retatrutide", vials_left: 0 }] });
+    expect(await submitOrder({ data: submission(new File(["proof"], "proof.png", { type: "image/png" })) })).toMatchObject({ ok: false });
+    expect(storage.upload).not.toHaveBeenCalled();
+    expect(storage.insert).not.toHaveBeenCalled();
+  });
+  it("cleans up proof and does not email when another order takes the remaining stock", async () => {
+    storage.insert.mockResolvedValueOnce({ error: { code: "P0001", message: "Insufficient USA stock: retatrutide" } });
+    const result = await submitOrder({ data: submission(new File(["proof"], "proof.png", { type: "image/png" })) });
+    expect(result).toMatchObject({ ok: false, error: "Some USA vials just sold out or there are fewer left than requested. Please update your cart." });
+    expect(storage.remove).toHaveBeenCalledTimes(1);
+    expect(storage.sendEmail).not.toHaveBeenCalled();
   });
 
   it("rejects unsupported file types before storage or order writes", async () => {

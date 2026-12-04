@@ -29,6 +29,20 @@
       "when": 1795489907931,
       "tag": "0003_owner_can_review_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796358207325,
+      "tag": "0004_usa_live_vial_inventory",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796358397818,
+      "tag": "0005_persist_order_sale_discount",
+      "breakpoints": true
     }
   ]
 }
