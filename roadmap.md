@@ -28,3 +28,4 @@
 
 - [x] Verify live HTTPS redirects and crawl access; align all public canonical and sitemap URLs to the final HTTPS www host.
 - [ ] Confirm Google HTTPS validation after Vercel redeploys — blocked on external deployment and Google’s validation process.
+- [x] Add blue Telegram button, footer link and contact link pointing at the address decoded from the owner's QR code photo.

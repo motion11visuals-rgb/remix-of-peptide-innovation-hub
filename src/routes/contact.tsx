@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BRAND } from "@/lib/products";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, TELEGRAM_HANDLE, TELEGRAM_URL } from "@/components/site/SocialLinks";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, TELEGRAM_LABEL, TELEGRAM_URL } from "@/components/site/SocialLinks";
 
 type ContactSearch = { product?: string | undefined };
 
@@ -78,7 +78,7 @@ function Contact() {
             rel="noopener noreferrer"
             className="flex items-center gap-3 text-foreground hover:text-telegram"
           >
-            <Send className="size-5 text-telegram" /> Telegram: {TELEGRAM_HANDLE}
+            <Send className="size-5 text-telegram" /> Telegram: {TELEGRAM_LABEL}
           </a>
         </div>
       </div>

@@ -2,8 +2,8 @@ import { Instagram, Send } from "lucide-react";
 
 export const INSTAGRAM_URL = "https://www.instagram.com/synthesialabs";
 export const INSTAGRAM_HANDLE = "@synthesialabs";
-export const TELEGRAM_URL = "https://t.me/synthesialabs";
-export const TELEGRAM_HANDLE = "@synthesialabs";
+export const TELEGRAM_URL = "https://t.me/+17865268228";
+export const TELEGRAM_LABEL = "Message us";
 
 export function SocialButtons() {
   return (
