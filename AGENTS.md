@@ -33,6 +33,7 @@ use the editor.
 - Order confirmation emails send synchronously through the managed template helper only after submitOrder saves the order, with event-based deduplication and a five-per-recipient/hour cap derived from existing orders; email failures never undo an order, and no email queue or tables are created.
 - Product search metadata and per-size structured offers are derived from the catalog in `src/lib/product-seo.ts` so search prices and availability stay aligned with shopping pages; use the verified final HTTPS origin from `src/lib/site-url.ts` for page URLs.
 - Product catalog lives in a single static data module (`src/lib/products.ts`); pages read from it so adding a product needs no route changes.
+- Owner-reported USA vial counts live on catalog products and are display-only totals across sizes; they do not imply live inventory tracking or affect China kits.
 - Shared header/footer wrap `<Outlet />` in `src/routes/__root.tsx`; pages render only their own content.
 - Cart state lives in a browser-local provider (`src/lib/cart.tsx`) with pure math in `src/lib/cart-logic.ts` (tested); checkout hands the cart summary to the contact form because no payment provider is connected.
 - Visitor entry gate rules live in `src/lib/research-gate.ts` (tested) and are stored per browser; the gate overlay mounts once in `__root.tsx`.

@@ -40,6 +40,9 @@ export function ProductCard({ product }: { product: Product }) {
           <ArrowUpRight className="size-5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
         </div>
         <p className="text-sm text-muted-foreground">{product.summary}</p>
+        {!soldOut && product.vialsLeft !== undefined && (
+          <p className="text-sm font-semibold text-primary">Only {product.vialsLeft} vials left · USA warehouse</p>
+        )}
         <div className="mt-auto flex items-baseline justify-between pt-4">
           <span className="font-mono text-xs text-muted-foreground">CAS {product.cas}</span>
           {soldOut ? (

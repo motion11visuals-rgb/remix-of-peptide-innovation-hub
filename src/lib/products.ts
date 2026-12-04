@@ -17,6 +17,8 @@ export type Product = {
   featured?: boolean;
   /** Whole product is out of stock; every size shows as sold out. */
   soldOut?: boolean;
+  /** Owner-reported USA vial count across sizes; display only, not live inventory. */
+  vialsLeft?: number;
   /** Former price shown struck through. */
   compareAt?: number;
   /** Clear liquid vial (shows the clear-liquid picture). */
@@ -26,6 +28,7 @@ export type Product = {
 export const PRODUCTS: Product[] = [
   {
     slug: "retatrutide",
+    vialsLeft: 10,
     name: "GLP-RT",
     fullName: "Retatrutide (LY3437943)",
     category: "Metabolic",
@@ -47,6 +50,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "tirzepatide",
+    vialsLeft: 12,
     name: "GLP-TIRZ",
     fullName: "Tirzepatide (LY3298176)",
     category: "Metabolic",
@@ -147,6 +151,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "ghk-cu",
+    vialsLeft: 10,
     name: "GHK-Cu",
     fullName: "Copper Tripeptide-1",
     category: "Cosmetic",
@@ -226,6 +231,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "semax",
+    vialsLeft: 10,
     name: "Semax",
     fullName: "Semax Acetate",
     category: "Cognitive",
@@ -247,6 +253,7 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "mots-c",
+    vialsLeft: 5,
     name: "MOTS-c",
     fullName: "Mitochondrial ORF of the 12S rRNA-c",
     category: "Longevity",
@@ -290,6 +297,7 @@ export const PRODUCTS: Product[] = [
 
 PRODUCTS.splice(2, 0, {
   slug: "lipo-c-b12",
+  vialsLeft: 8,
   name: "Lipo-C with B12",
   fullName: "Lipo-C (Methionine / Inositol / Choline) with Cyanocobalamin",
   category: "Metabolic",

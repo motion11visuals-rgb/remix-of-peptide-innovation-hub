@@ -66,6 +66,9 @@ function ProductPage() {
           <p className="eyebrow">{product.category}</p>
           <h1 className="mt-3 text-5xl font-semibold text-foreground md:text-6xl">{product.name}</h1>
           <p className="mt-2 text-lg text-muted-foreground">{product.fullName}</p>
+          {!soldOut && product.vialsLeft !== undefined && (
+            <p className="mt-4 text-base font-semibold text-primary">Only {product.vialsLeft} vials left · USA warehouse</p>
+          )}
           <p className="mt-6 text-foreground/85">{product.description}</p>
 
           <div className="mt-8">
