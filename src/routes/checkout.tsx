@@ -21,7 +21,7 @@ import { submitOrder } from "@/lib/orders.functions";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/lib/payments";
 import { BRAND, formatPrice } from "@/lib/products";
 import { cn } from "@/lib/utils";
-import { orderTotals, saleDiscount, saleActive, POLICY_VERSION, ORDER_PROCESSING_LABEL, SHIPPING_FLAT_RATE, FREE_SHIPPING_THRESHOLD } from "@/lib/store-policy";
+import { FREE_GHK_CODE, FREE_GHK_MIN, freeGhkEligible, orderTotals, saleDiscount, saleActive, POLICY_VERSION, ORDER_PROCESSING_LABEL, SHIPPING_FLAT_RATE, FREE_SHIPPING_THRESHOLD } from "@/lib/store-policy";
 
 export const Route = createFileRoute("/checkout")({
   staticData: { sitemap: false },
@@ -79,11 +79,14 @@ function Checkout() {
   const [termsAgreed, setTermsAgreed] = useState(false);
   const [org, setOrg] = useState("");
   const [affiliation, setAffiliation] = useState("");
+  const [coupon, setCoupon] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState<{ orderRef: string; total: number; method: string; emailStatus: "sent" | "suppressed" | "unavailable" } | null>(null);
   const whSub = cart.lines.filter((l) => isKitSlug(l.slug)).reduce((s, l) => s + (lineDetails(l)?.total ?? 0), 0);
   const baseTotals = orderTotals(cart.subtotal, { warehouseSubtotal: whSub });
   const discount = saleDiscount(cart.subtotal - whSub, whSub);
+  const freeGhk = freeGhkEligible(coupon, cart.subtotal - discount);
+  const couponTyped = coupon.trim() !== "";
   const totals = { ...baseTotals, discount, total: Math.round((baseTotals.total - discount) * 100) / 100 };
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -146,6 +149,7 @@ function Checkout() {
     fd.set("termsAccepted", "true");
     fd.set("policyVersion", POLICY_VERSION);
     fd.set("items", JSON.stringify(cart.lines));
+    if (freeGhk) fd.set("coupon", coupon.trim());
     fd.set("proof", proof);
 
     setSubmitting(true);
@@ -399,8 +403,18 @@ function Checkout() {
                 );
               })}
             </ul>
+            <div className="mt-4 border-t pt-4">
+              <Label htmlFor="coupon">Coupon code</Label>
+              <Input id="coupon" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={FREE_GHK_CODE} className="mt-1.5 uppercase" autoComplete="off" />
+              {couponTyped && (
+                <p className={`mt-1.5 text-xs ${freeGhk ? "text-primary" : "text-muted-foreground"}`}>
+                  {freeGhk ? "Free GHK-Cu 50 mg added to your order!" : coupon.trim().toUpperCase() === FREE_GHK_CODE ? `Spend more than $${FREE_GHK_MIN} to get your free GHK-Cu.` : "That code isn't valid."}
+                </p>
+              )}
+            </div>
             <dl className="mt-4 space-y-3 border-t pt-4 text-sm">
               <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Merchandise subtotal</dt><dd>{formatPrice(totals.subtotal)}</dd></div>
+              {freeGhk && <div className="flex justify-between gap-4 text-primary"><dt>Free GHK-Cu 50 mg ({FREE_GHK_CODE})</dt><dd>Free</dd></div>}
               <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Processing fee</dt><dd>{formatPrice(totals.processingFee)}</dd></div>
               {discount > 0 && <div className="flex justify-between gap-4 text-primary"><dt>Black Friday sale (50% US · 35% China)</dt><dd>−{formatPrice(discount)}</dd></div>}
               <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Shipping</dt><dd>{totals.shipping === 0 ? "Free" : formatPrice(totals.shipping)}</dd></div>

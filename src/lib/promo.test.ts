@@ -32,3 +32,22 @@ describe("sale prices on product pages", () => {
   it("US $9 item shows $4.50", () => expect(salePriceFn(9, false, during)).toBe(4.5));
   it("China $35 kit shows $22.75", () => expect(salePriceFn(35, true, during)).toBe(22.75));
 });
+
+import { freeGhkEligible as _freeGhk } from "./store-policy";
+import { priceOrder as _priceOrder } from "./order-logic";
+describe("FREEGHK coupon", () => {
+  it("needs more than $50 after discounts", () => {
+    expect(_freeGhk("freeghk", 50.01)).toBe(true);
+    expect(_freeGhk("FREEGHK", 50)).toBe(false);
+    expect(_freeGhk("WRONG", 200)).toBe(false);
+  });
+  it("adds one free GHK-Cu line without changing the total", () => {
+    const later = new Date("2027-01-01");
+    const items = [{ slug: "ghk-cu", size: "50 mg", qty: 3 }];
+    const a = _priceOrder(items, later)!;
+    const b = _priceOrder(items, later, "FREEGHK")!;
+    expect(b.lines).toHaveLength(2);
+    expect(b.lines[1]).toMatchObject({ slug: "ghk-cu", qty: 1, total: 0 });
+    expect(b.total).toBe(a.total);
+  });
+});

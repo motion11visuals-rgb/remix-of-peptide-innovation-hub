@@ -53,3 +53,9 @@ export function salePrice(price: number, warehouse = false, now: Date = new Date
   if (!saleActive(now)) return price;
   return Math.round(price * 100 * (1 - (warehouse ? WAREHOUSE_SALE_RATE : US_SALE_RATE))) / 100;
 }
+/** Coupon: one free GHK-Cu vial when merchandise after sale discounts is more than $50. */
+export const FREE_GHK_CODE = "FREEGHK";
+export const FREE_GHK_MIN = 50;
+export function freeGhkEligible(code: string | undefined, merchAfterDiscount: number): boolean {
+  return (code ?? "").trim().toUpperCase() === FREE_GHK_CODE && Math.round(merchAfterDiscount * 100) > FREE_GHK_MIN * 100;
+}
