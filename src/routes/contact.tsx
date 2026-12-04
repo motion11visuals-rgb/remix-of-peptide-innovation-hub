@@ -1,6 +1,6 @@
 import { siteUrl } from "@/lib/site-url";
 import { createFileRoute } from "@tanstack/react-router";
-import { Mail, Instagram, Clock } from "lucide-react";
+import { Mail, Instagram, Send, Clock } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BRAND } from "@/lib/products";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/components/site/SocialLinks";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, TELEGRAM_HANDLE, TELEGRAM_URL } from "@/components/site/SocialLinks";
 
 type ContactSearch = { product?: string | undefined };
 
@@ -71,6 +71,14 @@ function Contact() {
             className="flex items-center gap-3 text-foreground hover:text-primary"
           >
             <Instagram className="size-5 text-primary" /> Instagram: {INSTAGRAM_HANDLE}
+          </a>
+          <a
+            href={TELEGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 text-foreground hover:text-telegram"
+          >
+            <Send className="size-5 text-telegram" /> Telegram: {TELEGRAM_HANDLE}
           </a>
         </div>
       </div>

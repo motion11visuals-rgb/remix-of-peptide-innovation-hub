@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { BRAND } from "@/lib/products";
 import { BUSINESS_ADDRESS, POLICY_LINKS } from "@/lib/store-policy";
 import { Logo } from "./SiteHeader";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "./SocialLinks";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, TELEGRAM_HANDLE, TELEGRAM_URL } from "./SocialLinks";
 
 export function SiteFooter() {
   return (
@@ -32,6 +32,11 @@ export function SiteFooter() {
             <li>
               <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
                 Instagram: {INSTAGRAM_HANDLE}
+              </a>
+            </li>
+            <li>
+              <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-telegram">
+                Telegram: {TELEGRAM_HANDLE}
               </a>
             </li>
           </ul>

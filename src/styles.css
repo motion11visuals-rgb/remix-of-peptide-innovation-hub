@@ -43,8 +43,8 @@
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
   --color-surface: var(--surface);
-  --color-whatsapp: var(--whatsapp);
-  --color-whatsapp-foreground: var(--whatsapp-foreground);
+  --color-telegram: var(--telegram);
+  --color-telegram-foreground: var(--telegram-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -63,8 +63,8 @@
 /* Ivory & Gold — Greek classical light theme */
 :root {
   --radius: 0.25rem;
-  --whatsapp: oklch(0.72 0.19 150);
-  --whatsapp-foreground: oklch(1 0 0);
+  --telegram: oklch(0.64 0.14 236);
+  --telegram-foreground: oklch(1 0 0);
   --background: oklch(0.995 0.003 90);
   --foreground: oklch(0.22 0.02 75);
   --surface: oklch(0.975 0.012 88);
