@@ -1,8 +1,8 @@
 import { siteUrl } from "@/lib/site-url";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MessageCircle } from "lucide-react";
+import { Mail } from "lucide-react";
 import lab from "@/assets/lab-analysis.jpg";
-import { WHATSAPP_URL } from "@/components/site/WhatsAppButton";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/components/site/SocialLinks";
 import { BRAND } from "@/lib/products";
 import { QUALITY_REFUND_CREDIT } from "@/lib/store-policy";
 
@@ -26,7 +26,7 @@ const STEPS = [
   { n: "01", title: "Synthesis", body: "Fmoc solid-phase peptide synthesis under controlled conditions, followed by cleavage and preparative purification." },
   { n: "02", title: "HPLC purity", body: "Reverse-phase HPLC quantifies purity for every lot. Lots below specification are rejected, never blended." },
   { n: "03", title: "Mass spectrometry", body: "ESI-MS confirms molecular identity against the theoretical mass of the target sequence." },
-  { n: "04", title: "Certificate of Analysis", body: "The facility that makes each lot issues its own COA — purity, observed mass, appearance and lot number. Text us and we will send it to you before you order." },
+  { n: "04", title: "Certificate of Analysis", body: "The facility that makes each lot issues its own COA — purity, observed mass, appearance and lot number. Email us and we will send it to you before you order." },
   { n: "05", title: "Lyophilization & sealing", body: "Freeze-dried, nitrogen-flushed and crimp-sealed, then stored at −20°C until dispatch." },
 ];
 
@@ -45,16 +45,14 @@ function Quality() {
           <p className="mt-6 max-w-xl text-lg text-muted-foreground">
             We hold Certificates of Analysis from the facility each lot comes from, and we know the product is
             good quality. We keep prices as low as possible instead of paying for extra testing layers and passing
-            that cost on to you — so if you want the COA, just text us and we will send it over.
+            that cost on to you — so if you want the COA, just email us and we will send it over.
           </p>
           <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-whatsapp px-5 py-3 font-display text-sm font-semibold text-whatsapp-foreground shadow-lg transition-transform hover:scale-105"
+            href={`mailto:${BRAND.email}`}
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 font-display text-sm font-semibold text-primary-foreground shadow-lg transition-transform hover:scale-105"
           >
-            <MessageCircle className="size-5" />
-            Text us for a COA
+            <Mail className="size-5" />
+            Email us for a COA
           </a>
           <img
             src={lab}
@@ -87,16 +85,14 @@ function Quality() {
             <h3 className="mt-2 text-2xl font-semibold text-foreground">Certificate of Analysis</h3>
             <p className="mt-6 text-sm text-muted-foreground">Every vial comes with laboratory-use directions and applicable COA information. All directions are strictly for laboratory research, not human or animal use.</p>
             <p className="mt-6 text-xs text-muted-foreground">
-              COAs are issued by the manufacturing facility for each lot. They are available on request — text us on
-              WhatsApp with the peptide and size you want, and we will send the COA for that lot before you order.
+              COAs are issued by the manufacturing facility for each lot. They are available on request — email us
+              with the peptide and size you want, and we will send the COA for that lot before you order.
             </p>
             <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={`mailto:${BRAND.email}`}
               className="mt-5 inline-flex items-center gap-2 font-display text-sm font-semibold text-primary hover:text-primary-glow"
             >
-              <MessageCircle className="size-4" /> Request a COA on WhatsApp
+              <Mail className="size-4" /> Request a COA by email
             </a>
           </div>
         </aside>
@@ -113,18 +109,22 @@ function Quality() {
             confirm what you are getting. If a peptide arrives cloudy, or an independent test fails against the
             specification on its COA, send us the photos or the lab report and we refund that peptide in full and
             add ${QUALITY_REFUND_CREDIT} in website credit.
-          </p>          <div className="mt-8 flex flex-wrap items-center gap-4">
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
-              href={WHATSAPP_URL}
+              href={`mailto:${BRAND.email}`}
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 font-display text-sm font-semibold text-primary-foreground shadow-lg transition-transform hover:scale-105"
+            >
+              <Mail className="size-5" />
+              Email us about it
+            </a>
+            <a
+              href={INSTAGRAM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-whatsapp px-5 py-3 font-display text-sm font-semibold text-whatsapp-foreground shadow-lg transition-transform hover:scale-105"
+              className="font-display text-sm font-semibold text-primary hover:text-primary-glow"
             >
-              <MessageCircle className="size-5" />
-              Text us on WhatsApp
-            </a>
-            <a href={`mailto:${BRAND.email}`} className="font-display text-sm font-semibold text-primary hover:text-primary-glow">
-              or email {BRAND.email}
+              or message us on Instagram: {INSTAGRAM_HANDLE}
             </a>
           </div>
           <p className="mt-6 text-xs text-muted-foreground">

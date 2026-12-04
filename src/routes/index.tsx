@@ -51,7 +51,7 @@ const STATS = [
 
 const PILLARS = [
   { icon: FlaskConical, title: "Verified synthesis", body: "Solid-phase synthesis with HPLC and mass spec confirmation on every batch." },
-  { icon: ShieldCheck, title: "COAs on request", body: "Certificates of Analysis from the manufacturing facility — text us and we will send the one for your lot." },
+  { icon: ShieldCheck, title: "COAs on request", body: "Certificates of Analysis from the manufacturing facility — email us and we will send the one for your lot." },
   { icon: Snowflake, title: "Cold-chain handling", body: "Lyophilized and stored frozen until dispatch to preserve stability." },
   { icon: Truck, title: "Fast, discreet shipping", body: `Order processing takes ${ORDER_PROCESSING_LABEL} after payment verification and research eligibility review. Carrier transit time is additional.` },
 ];

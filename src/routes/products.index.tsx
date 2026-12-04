@@ -49,7 +49,7 @@ function Catalog() {
       <p className="mt-4 max-w-xl text-muted-foreground">
         Every vial comes with laboratory-use directions and applicable COA information. Lipo-C with B12 is
         supplied as a red liquid; peptide forms are listed on each product page. Full facility Certificates of
-        Analysis are available on request — text us on WhatsApp for your lot. For research use only.
+        Analysis are available on request — email us for your lot. For research use only.
       </p>
       <div className="mt-10 flex flex-wrap gap-2">
         {(["All", ...CATEGORIES] as const).map((c) => (

@@ -1,4 +1,4 @@
-import { WhatsAppButton } from "@/components/site/WhatsAppButton";
+import { InstagramButton } from "@/components/site/SocialLinks";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -146,7 +146,7 @@ function RootComponent() {
         </div>
         <CartSheet />
         <ResearchGate />
-        <WhatsAppButton />
+        <InstagramButton />
         <Toaster theme="dark" />
         <Analytics />
       </CartProvider>

@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { BRAND } from "@/lib/products";
 import { BUSINESS_ADDRESS, POLICY_LINKS } from "@/lib/store-policy";
 import { Logo } from "./SiteHeader";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, WHATSAPP_URL } from "./WhatsAppButton";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "./SocialLinks";
 
 export function SiteFooter() {
   return (
@@ -32,11 +32,6 @@ export function SiteFooter() {
             <li>
               <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
                 Instagram: {INSTAGRAM_HANDLE}
-              </a>
-            </li>
-            <li>
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
-                Text us on WhatsApp: +1 (786) 526-8228
               </a>
             </li>
           </ul>

@@ -1,6 +1,6 @@
 import { siteUrl } from "@/lib/site-url";
 import { createFileRoute } from "@tanstack/react-router";
-import { Mail, MessageCircle, Clock } from "lucide-react";
+import { Mail, Instagram, Clock } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BRAND } from "@/lib/products";
-import { WHATSAPP_URL } from "@/components/site/WhatsAppButton";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/components/site/SocialLinks";
 
 type ContactSearch = { product?: string | undefined };
 
@@ -65,12 +65,12 @@ function Contact() {
             <Clock className="size-5 text-primary" /> Mon–Fri, 9am–6pm ET
           </p>
           <a
-            href={WHATSAPP_URL}
+            href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-3 text-foreground hover:text-primary"
           >
-            <MessageCircle className="size-5 text-whatsapp" /> WhatsApp: +1 (786) 526-8228
+            <Instagram className="size-5 text-primary" /> Instagram: {INSTAGRAM_HANDLE}
           </a>
         </div>
       </div>
