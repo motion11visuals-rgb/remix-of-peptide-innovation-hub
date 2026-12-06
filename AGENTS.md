@@ -52,3 +52,4 @@ use the editor.
 - Persist sale discounts separately on orders and include them in the database total constraint so discounted checkout totals remain valid.
 
 - Canonicals, structured page URLs, and the sitemap share the verified final HTTPS origin in `src/lib/site-url.ts` so Google sees one preferred host rather than redirecting sitemap entries.
+- On hosts outside lovable.app (the owner's Vercel site), Google sign-in calls the Supabase client directly because Lovable's managed OAuth proxy only exists on Lovable hosting.

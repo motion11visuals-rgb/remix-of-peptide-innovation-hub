@@ -68,6 +68,13 @@ function AuthPage() {
   async function socialSignIn(provider: "google" | "lovable") {
     setMessage("");
     setBusy(true);
+    const onLovableHost = /(^|\.)lovable\.(app|dev)$/.test(window.location.hostname);
+    if (!onLovableHost && provider === "google") {
+      // Own-hosted site (e.g. Vercel) uses its own database's Google provider directly.
+      const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${window.location.origin}/auth` } });
+      if (error) { setMessage(error.message); setBusy(false); }
+      return;
+    }
     const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/auth` });
     if (result.error) setMessage(result.error.message);
     if (!result.redirected) setBusy(false);
