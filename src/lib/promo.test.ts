@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { orderTotals, saleDiscount, PROCESSING_FEE, salePrice as salePriceFn } from "./store-policy";
+import { orderTotals, saleDiscount, PROCESSING_FEE, salePrice as salePriceFn, freeGhkVialsLeft } from "./store-policy";
 import { priceOrder } from "./order-logic";
 import { getKit } from "./china-warehouse";
 import { getProduct } from "./products";
@@ -50,14 +50,20 @@ describe("FREEGHK coupon", () => {
     expect(b.lines[1]).toMatchObject({ slug: "ghk-cu", qty: 1, total: 0 });
     expect(b.total).toBe(a.total);
   });
-  it("allows a signed-in customer to claim just the gift without buying anything", () => {
+  it("makes a signed-in customer's gift-only order completely free", () => {
     const gift = _priceOrder([], after, "FREEGHK", true);
     expect(gift?.lines).toEqual([{ slug: "ghk-cu", name: "GHK-Cu (FREE · coupon)", size: "50 mg", qty: 1, unitPrice: 0, total: 0 }]);
-    expect(gift).toMatchObject({ subtotal: 0, shipping: 9, processingFee: 2.99, total: 11.99 });
+    expect(gift).toMatchObject({ subtotal: 0, shipping: 0, processingFee: 0, total: 0 });
     expect(_priceOrder([], after, "FREEGHK", false)).toBeNull();
   });
-  it("keeps USA gift delivery separate from China warehouse shipping", () => {
+  it("keeps normal China charges when merchandise accompanies the gift", () => {
     const priced = _priceOrder([{ slug: "cw-synthesia-h2o", size: getKit("cw-synthesia-h2o")!.sizes[0]!.label, qty: 1 }], after, "FREEGHK", true);
-    expect(priced?.shipping).toBe(44);
+    expect(priced).toMatchObject({ shipping: 35, processingFee: 2.99 });
+  });
+  it("starts at 10 gift vials and follows live stock without going below zero", () => {
+    expect(freeGhkVialsLeft(null)).toBe(10);
+    expect(freeGhkVialsLeft(9)).toBe(9);
+    expect(freeGhkVialsLeft(0)).toBe(0);
+    expect(freeGhkVialsLeft(12)).toBe(10);
   });
 });

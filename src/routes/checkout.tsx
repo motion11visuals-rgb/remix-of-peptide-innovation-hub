@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { inventoryOptions, useInventory } from "@/lib/inventory";
 import { stockProblem } from "@/lib/inventory-logic";
-import { Check, CheckCircle2, Copy, ImageUp, Loader2, ShieldCheck, X } from "lucide-react";
+import { Check, CheckCircle2, Copy, Gift, ImageUp, Loader2, ShieldCheck, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { KitPhoto } from "@/components/site/KitPhoto";
@@ -18,12 +18,12 @@ import { lineDetails } from "@/lib/cart-logic";
 import { isKitSlug, WAREHOUSE_SHIPPING_LABEL } from "@/lib/china-warehouse";
 import { generateOrderRef, normalizeProof, validateProof } from "@/lib/order-logic";
 import { submitOrder } from "@/lib/orders.functions";
-import { getMyProfile, recordCheckoutStart } from "@/lib/customers.functions";
+import { getMyGiftStatus, getMyProfile, recordCheckoutStart } from "@/lib/customers.functions";
 import { useAuth } from "@/lib/auth";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/lib/payments";
 import { BRAND, formatPrice } from "@/lib/products";
 import { cn } from "@/lib/utils";
-import { FREE_GHK_CODE, freeGhkEligible, checkoutTotals, saleDiscount, saleActive, POLICY_VERSION, ORDER_PROCESSING_LABEL, SHIPPING_FLAT_RATE, FREE_SHIPPING_THRESHOLD } from "@/lib/store-policy";
+import { FREE_GHK_CODE, freeGhkEligible, freeGhkVialsLeft, checkoutTotals, saleDiscount, saleActive, POLICY_VERSION, ORDER_PROCESSING_LABEL, SHIPPING_FLAT_RATE, FREE_SHIPPING_THRESHOLD } from "@/lib/store-policy";
 
 export const Route = createFileRoute("/checkout")({
   staticData: { sitemap: false },
@@ -73,8 +73,10 @@ function Checkout() {
   const inventory = useInventory();
   const send = useServerFn(submitOrder);
   const fetchProfile = useServerFn(getMyProfile);
+  const fetchGiftStatus = useServerFn(getMyGiftStatus);
   const saveCheckoutStart = useServerFn(recordCheckoutStart);
   const { data: profile } = useQuery({ queryKey: ["my-profile", user?.id], queryFn: () => fetchProfile(), enabled: Boolean(user) });
+  const { data: giftStatus } = useQuery({ queryKey: ["my-gift-status", user?.id], queryFn: () => fetchGiftStatus(), enabled: Boolean(user) });
   const [orderRef, setOrderRef] = useState("");
   const [method, setMethod] = useState<PaymentMethodId>("zelle");
   const [proof, setProof] = useState<File | null>(null);
@@ -92,7 +94,10 @@ function Checkout() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState<{ orderRef: string; total: number; method: string; emailStatus: "sent" | "suppressed" | "unavailable" } | null>(null);
   const whSub = cart.lines.filter((l) => isKitSlug(l.slug)).reduce((s, l) => s + (lineDetails(l)?.total ?? 0), 0);
-  const freeGhk = freeGhkEligible(coupon, Boolean(user));
+  const giftClaimed = Boolean(giftStatus?.claimed);
+  const freeGhk = freeGhkEligible(coupon, Boolean(user)) && !giftClaimed;
+  const giftOnly = freeGhk && cart.lines.length === 0;
+  const vialsLeft = freeGhkVialsLeft(inventory?.["ghk-cu"]);
   const stockError = stockProblem(freeGhk ? [...cart.lines, { slug: "ghk-cu", qty: 1 }] : cart.lines, inventory);
   const baseTotals = checkoutTotals(cart.subtotal, { warehouseSubtotal: whSub, freeGhk });
   const discount = saleDiscount(cart.subtotal - whSub, whSub);
@@ -163,8 +168,12 @@ function Checkout() {
       toast.error("Please accept the terms and store policies.");
       return;
     }
-    const proofErr = validateProof(proof);
-    if (proofErr || !proof) {
+    if (giftClaimed) {
+      toast.error("You have already used your free GHK-Cu gift. This code is limited to one per customer.");
+      return;
+    }
+    const proofErr = giftOnly ? null : validateProof(proof);
+    if (proofErr || (!giftOnly && !proof)) {
       toast.error(proofErr ?? "Upload your payment screenshot.");
       return;
     }
@@ -177,12 +186,15 @@ function Checkout() {
     fd.set("policyVersion", POLICY_VERSION);
     fd.set("items", JSON.stringify(cart.lines));
     if (freeGhk) fd.set("coupon", coupon.trim());
-    fd.set("proof", proof);
+    if (!giftOnly && proof) fd.set("proof", proof);
 
     setSubmitting(true);
     try {
       const res = await send({ data: fd });
-      await queryClient.invalidateQueries({ queryKey: inventoryOptions.queryKey });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: inventoryOptions.queryKey }),
+        queryClient.invalidateQueries({ queryKey: ["my-gift-status", user?.id] }),
+      ]);
       if (!res.ok) {
         toast.error(res.error);
         return;
@@ -204,8 +216,9 @@ function Checkout() {
         <CheckCircle2 className="mx-auto size-14 text-primary" />
         <h1 className="mt-6 text-4xl font-semibold text-foreground">Order received</h1>
         <p className="mt-4 text-muted-foreground">
-          Thanks! We'll verify your {done.method} payment of{" "}
-          <span className="text-foreground">{formatPrice(done.total)}</span>, including shipping and the processing fee. This receipt does not confirm payment settlement.
+          {done.total === 0
+            ? "Your free GHK-Cu gift is reserved. No payment, shipping charge, or processing fee was required."
+            : <>Thanks! We'll verify your {done.method} payment of <span className="text-foreground">{formatPrice(done.total)}</span>, including shipping and the processing fee. This receipt does not confirm payment settlement.</>}
         </p>
         <div className="mx-auto mt-8 inline-block rounded-lg border bg-card-gradient px-8 py-5 shadow-card">
           <p className="eyebrow">Order reference</p>
@@ -217,7 +230,7 @@ function Checkout() {
             ? "Your order details and shipping label notice have been emailed to you. Check your spam folder too."
             : "Your order is saved, but we couldn't send the confirmation email. Keep your order reference."}
         </p>
-        <p className="mt-4 text-sm text-muted-foreground">Your shipping label will be prepared as soon as possible after payment verification and research eligibility review.</p>
+        <p className="mt-4 text-sm text-muted-foreground">Your shipping label will be prepared as soon as possible after {done.total === 0 ? "research eligibility review" : "payment verification and research eligibility review"}.</p>
         <Button asChild variant="goldOutline" size="lg" className="mt-8">
           <Link to="/products">Back to catalog</Link>
         </Button>
@@ -229,11 +242,12 @@ function Checkout() {
     return (
       <div className="mx-auto max-w-xl px-6 pt-24 text-center">
         <h1 className="text-4xl font-semibold text-foreground">Your cart is empty</h1>
-        <p className="mt-4 text-muted-foreground">Browse the catalog, or claim your free GHK-Cu 50 mg research vial with no minimum purchase.</p>
+        <p className="mt-4 text-muted-foreground">Browse the catalog, or claim your completely free GHK-Cu 50 mg research vial.</p>
         {authReady && (user ? (
           <div className="mt-6 rounded-lg border bg-card-gradient p-5">
-            <p className="text-sm text-muted-foreground">Your vial is $0. Shipping is $9 and processing is $2.99. No subscription or required marketing opt-in.</p>
-            <Button variant="gold" className="mt-4" onClick={() => setCoupon(FREE_GHK_CODE)}>Claim free GHK-Cu</Button>
+            <p className="text-sm text-muted-foreground">Your vial, shipping, and processing are all $0. Limit one per customer; no subscription or required marketing opt-in.</p>
+            <p className="mt-2 text-sm font-semibold text-primary-glow">{giftClaimed ? "You already claimed your welcome gift." : vialsLeft > 0 ? `Only ${vialsLeft} gift vials left.` : "All welcome gift vials have been claimed."}</p>
+            {!giftClaimed && vialsLeft > 0 && <Button variant="gold" className="mt-4" onClick={() => setCoupon(FREE_GHK_CODE)}>Claim free GHK-Cu</Button>}
           </div>
         ) : <Button asChild variant="goldOutline" className="mt-6"><Link to="/auth">Sign in to claim your free vial</Link></Button>)}
         <Button asChild variant="gold" size="lg" className="mt-8">
@@ -298,8 +312,15 @@ function Checkout() {
             </div>
           </section>
 
+          {giftOnly && <section className="rounded-lg border border-primary/50 bg-card-gradient p-6 shadow-card">
+            <Gift className="size-9 text-primary" />
+            <h2 className="mt-4 text-xl font-semibold text-foreground">Your welcome gift is completely free</h2>
+            <p className="mt-2 text-sm text-muted-foreground">One GHK-Cu 50 mg research vial with free shipping and no processing fee. No payment or payment screenshot is needed. Limit one per customer.</p>
+            <p className="mt-3 text-sm font-semibold text-primary-glow">Only {vialsLeft} gift vials left.</p>
+          </section>}
+
           {/* Step 2 */}
-          <section>
+          <section className={giftOnly ? "hidden" : undefined}>
             <h2 className="flex items-center gap-3 text-xl font-semibold text-foreground">
               <span className="grid size-7 place-items-center rounded-full bg-gold text-sm text-primary-foreground">2</span>
               Send your payment
@@ -356,7 +377,7 @@ function Checkout() {
           </section>
 
           {/* Step 3 */}
-          <section>
+          <section className={giftOnly ? "hidden" : undefined}>
             <h2 className="flex items-center gap-3 text-xl font-semibold text-foreground">
               <span className="grid size-7 place-items-center rounded-full bg-gold text-sm text-primary-foreground">3</span>
               Upload your payment screenshot
@@ -443,7 +464,7 @@ function Checkout() {
               <Input id="coupon" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={user ? FREE_GHK_CODE : "Enter your code"} className="mt-1.5 uppercase" autoComplete="off" />
               {couponTyped && (
                 <p className={`mt-1.5 text-xs ${freeGhk ? "text-primary" : "text-muted-foreground"}`}>
-                  {freeGhk ? "Free GHK-Cu 50 mg added — no minimum purchase!" : coupon.trim().toUpperCase() === FREE_GHK_CODE ? "Sign in to claim your free GHK-Cu. No minimum purchase." : "That code isn't valid."}
+                  {freeGhk ? "Free GHK-Cu 50 mg added — limit one per customer!" : giftClaimed && coupon.trim().toUpperCase() === FREE_GHK_CODE ? "You already used your free gift. Limit one per customer." : coupon.trim().toUpperCase() === FREE_GHK_CODE ? "Sign in to claim your free GHK-Cu." : "That code isn't valid."}
                 </p>
               )}
             </div>
@@ -454,11 +475,11 @@ function Checkout() {
               {discount > 0 && <div className="flex justify-between gap-4 text-primary"><dt>Black Friday sale (50% US · 35% China)</dt><dd>−{formatPrice(discount)}</dd></div>}
               <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Shipping</dt><dd>{totals.shipping === 0 ? "Free" : formatPrice(totals.shipping)}</dd></div>
             </dl>
-            <p className="mt-3 text-xs text-muted-foreground">{saleActive() ? `Black Friday: ${formatPrice(SHIPPING_FLAT_RATE)} US shipping · $35 China warehouse shipping · no free shipping during the sale` : `${formatPrice(SHIPPING_FLAT_RATE)} flat-rate shipping · Free on merchandise orders over $${FREE_SHIPPING_THRESHOLD}`}</p>
+            <p className="mt-3 text-xs text-muted-foreground">{giftOnly ? "Welcome gift: free vial, free shipping, and no processing fee. Limit one per customer." : saleActive() ? `Black Friday: ${formatPrice(SHIPPING_FLAT_RATE)} US shipping · $35 China warehouse shipping · no free shipping during the sale` : `${formatPrice(SHIPPING_FLAT_RATE)} flat-rate shipping · Free on merchandise orders over $${FREE_SHIPPING_THRESHOLD}`}</p>
             {cart.lines.some((l) => isKitSlug(l.slug)) && (
               <p className="mt-2 text-xs text-primary">China warehouse kits ship in {WAREHOUSE_SHIPPING_LABEL} · $35 shipping on kits{saleActive() ? "" : " · Free over $280 in kits"} (regular items ship separately)</p>
             )}
-            <p className="mt-2 text-xs text-muted-foreground">Processing: {ORDER_PROCESSING_LABEL} after payment verification and research eligibility review. Carrier transit time is additional.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Processing: {ORDER_PROCESSING_LABEL} after {giftOnly ? "research eligibility review" : "payment verification and research eligibility review"}. Carrier transit time is additional.</p>
             <div className="mt-4 flex items-baseline justify-between border-t pt-4">
               <span className="text-muted-foreground">Total</span>
               <span className="font-display text-3xl font-semibold text-primary-glow">{formatPrice(totals.total)}</span>
@@ -481,10 +502,10 @@ function Checkout() {
             </div>
             <Button type="submit" variant="gold" size="xl" className="mt-6 w-full" disabled={submitting || !orderRef || Boolean(stockError)}>
               {submitting ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
-              {submitting ? "Submitting…" : "Submit order"}
+              {submitting ? "Submitting…" : giftOnly ? "Claim my free gift" : "Submit order"}
             </Button>
             <p className="mt-3 text-center text-xs text-muted-foreground">
-              Orders are processed in {ORDER_PROCESSING_LABEL} after payment verification and research eligibility review.
+              Orders are processed in {ORDER_PROCESSING_LABEL} after {giftOnly ? "research eligibility review" : "payment verification and research eligibility review"}.
             </p>
           </div>
         </aside>

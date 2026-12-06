@@ -47,23 +47,45 @@ export const submitOrder = createServerFn({ method: "POST" })
     const items = z.array(orderItemSchema).max(50).safeParse(rawItems);
     const customerId = await optionalCustomerId();
     const coupon = str(data, "coupon");
-    if (coupon?.trim().toUpperCase() === FREE_GHK_CODE && !customerId) {
+    const giftRequested = coupon?.trim().toUpperCase() === FREE_GHK_CODE;
+    if (giftRequested && !customerId) {
       return { ok: false, error: "Please sign in to claim your free GHK-Cu vial." };
     }
-    const priced = items.success ? priceOrder(items.data, new Date(), coupon, Boolean(customerId)) : null;
-    if (!priced) return { ok: false, error: "Your cart has an item that is sold out or no longer carried. Please update your cart." };
-
-    const proof = data.get("proof");
-    const file = proof instanceof File ? normalizeProof(proof) : null;
-    const proofError = validateProof(file);
-    if (proofError || !file) return { ok: false, error: proofError ?? "Upload your payment screenshot." };
 
     // Visitors cannot read or write orders directly; this public checkout writes with server privileges
     // after validating every field and recomputing prices from the catalog.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (giftRequested && customerId) {
+      const previous = await supabaseAdmin.from("orders").select("id", { count: "exact", head: true })
+        .eq("user_id", customerId).eq("gift_code", FREE_GHK_CODE);
+      if (!previous.error && (previous.count ?? 0) > 0) {
+        return { ok: false, error: "You have already used your free GHK-Cu gift. This code is limited to one per customer." };
+      }
+    }
+
+    const priced = items.success ? priceOrder(items.data, new Date(), coupon, Boolean(customerId)) : null;
+    if (!priced) return { ok: false, error: "Your cart has an item that is sold out or no longer carried. Please update your cart." };
+    const giftOnly = giftRequested && items.success && items.data.length === 0 && priced.total === 0;
+
     const inventory = await supabaseAdmin.from("usa_inventory").select("slug, vials_left").order("slug").limit(100);
     const stockError = stockProblem(priced.lines, inventory.error || !inventory.data ? null : Object.fromEntries(inventory.data.map((row) => [row.slug, row.vials_left])));
     if (stockError) return { ok: false, error: stockError };
+
+    let path = "free-gift/no-payment-required";
+    if (!giftOnly) {
+      const proof = data.get("proof");
+      const file = proof instanceof File ? normalizeProof(proof) : null;
+      const proofError = validateProof(file);
+      if (proofError || !file) return { ok: false, error: proofError ?? "Upload your payment screenshot." };
+      const ext = (file.name.split(".").pop() ?? "png").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "png";
+      path = `${fields.data.orderRef}/${crypto.randomUUID()}.${ext}`;
+      const upload = await supabaseAdmin.storage.from("payment-proofs").upload(path, file, { contentType: file.type, upsert: false });
+      if (upload.error) {
+        console.error("proof upload failed", upload.error);
+        return { ok: false, error: "We couldn't upload your screenshot. Please try again." };
+      }
+    }
+
     const f = fields.data;
     // Limit this public trigger using existing order events, not an email queue/table.
     // Fail closed for email only: email issues must never prevent saving an order.
@@ -72,16 +94,6 @@ export const submitOrder = createServerFn({ method: "POST" })
       .eq("email", f.email.toLowerCase())
       .gte("created_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
     const canEmail = !recent.error && recent.count !== null && recent.count < 5;
-    const ext = (file.name.split(".").pop() ?? "png").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "png";
-    const path = `${f.orderRef}/${crypto.randomUUID()}.${ext}`;
-
-    const upload = await supabaseAdmin.storage
-      .from("payment-proofs")
-      .upload(path, file, { contentType: file.type, upsert: false });
-    if (upload.error) {
-      console.error("proof upload failed", upload.error);
-      return { ok: false, error: "We couldn't upload your screenshot. Please try again." };
-    }
 
     const insert = await supabaseAdmin.from("orders").insert({
       user_id: customerId,
@@ -105,19 +117,23 @@ export const submitOrder = createServerFn({ method: "POST" })
       payment_method: f.paymentMethod,
       payment_name: f.paymentName ?? null,
       proof_path: path,
+      gift_code: giftRequested ? FREE_GHK_CODE : null,
       notes: [priced.lines.some((l) => l.unitPrice === 0) ? "Coupon FREEGHK: free GHK-Cu 50 mg" : null, priced.discount > 0 ? `Black Friday sale: -$${priced.discount.toFixed(2)}` : null, f.notes ?? null].filter(Boolean).join(" | ") || null,
     });
     if (insert.error) {
       console.error("order insert failed", insert.error);
-      await supabaseAdmin.storage.from("payment-proofs").remove([path]);
-      const duplicate = insert.error.code === "23505";
+      if (!giftOnly) await supabaseAdmin.storage.from("payment-proofs").remove([path]);
+      const repeatedGift = insert.error.code === "23505" && insert.error.message?.includes("orders_one_free_ghk_per_customer");
+      const duplicate = insert.error.code === "23505" && !repeatedGift;
       return {
         ok: false,
-        error: duplicate
-          ? "This order reference was already submitted. Refresh the page to start a new order."
-          : insert.error.message?.startsWith("Insufficient USA stock:")
-            ? "Some USA vials just sold out or there are fewer left than requested. Please update your cart."
-            : "We couldn't save your order. Please try again.",
+        error: repeatedGift
+          ? "You have already used your free GHK-Cu gift. This code is limited to one per customer."
+          : duplicate
+            ? "This order reference was already submitted. Refresh the page to start a new order."
+            : insert.error.message?.startsWith("Insufficient USA stock:")
+              ? "Some USA vials just sold out or there are fewer left than requested. Please update your cart."
+              : "We couldn't save your order. Please try again.",
       };
     }
 
@@ -142,7 +158,8 @@ export const submitOrder = createServerFn({ method: "POST" })
             shipping: priced.shipping,
             processingFee: priced.processingFee,
             total: priced.total,
-            paymentMethod: PAYMENT_METHODS.find((method) => method.id === f.paymentMethod)?.label ?? f.paymentMethod,
+            paymentMethod: giftOnly ? undefined : PAYMENT_METHODS.find((method) => method.id === f.paymentMethod)?.label ?? f.paymentMethod,
+            freeGift: giftOnly,
             shippingAddress: `${f.address}, ${f.city}, ${f.state} ${f.zip}`,
           },
         });

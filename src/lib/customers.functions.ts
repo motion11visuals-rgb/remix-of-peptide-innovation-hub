@@ -11,6 +11,16 @@ export const getMyProfile = createServerFn({ method: "GET" })
     return data;
   });
 
+export const getMyGiftStatus = createServerFn({ method: "GET" })
+  .middleware([requireOrderAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase.from("orders").select("order_ref, created_at")
+      .eq("user_id", context.userId).eq("gift_code", "FREEGHK")
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (error) throw new Error(error.message);
+    return { claimed: Boolean(data), orderRef: data?.order_ref ?? null };
+  });
+
 export const saveMyProfile = createServerFn({ method: "POST" })
   .middleware([requireOrderAuth])
   .inputValidator(profileInputSchema)

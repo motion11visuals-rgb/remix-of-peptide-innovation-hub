@@ -3,13 +3,14 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { getMyProfile, saveMyProfile } from "@/lib/customers.functions";
+import { getMyGiftStatus, getMyProfile, saveMyProfile } from "@/lib/customers.functions";
 import { useAuth } from "@/lib/auth";
+import { useInventory } from "@/lib/inventory";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FREE_GHK_CODE } from "@/lib/store-policy";
+import { FREE_GHK_CODE, freeGhkVialsLeft } from "@/lib/store-policy";
 
 export const Route = createFileRoute("/_authenticated/account")({
   staticData: { sitemap: false },
@@ -30,6 +31,9 @@ function AccountPage() {
   const queryClient = useQueryClient();
   const getProfile = useServerFn(getMyProfile);
   const saveProfile = useServerFn(saveMyProfile);
+  const getGiftStatus = useServerFn(getMyGiftStatus);
+  const vialsLeft = freeGhkVialsLeft(useInventory()?.["ghk-cu"]);
+  const { data: giftStatus } = useQuery({ queryKey: ["my-gift-status", user?.id], queryFn: () => getGiftStatus() });
   const { data: profile, isLoading, error } = useQuery({ queryKey: ["my-profile", user?.id], queryFn: () => getProfile() });
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -74,8 +78,9 @@ function AccountPage() {
       <section aria-label="Your free GHK-Cu gift" className="mt-6 rounded-xl border border-primary/50 bg-card-gradient p-5 shadow-card">
         <p className="eyebrow">Your welcome gift</p>
         <h2 className="mt-2 font-classic text-xl">A free GHK-Cu 50 mg vial</h2>
-        <p className="mt-2 text-sm text-muted-foreground">No minimum purchase. No subscription or required marketing opt-in. Use <strong className="text-foreground">{FREE_GHK_CODE}</strong> at checkout. Shipping and processing fees apply. Research use only.</p>
-        <Button asChild variant="gold" className="mt-4 rounded-full"><Link to="/checkout">Claim your free vial</Link></Button>
+        <p className="mt-2 text-sm text-muted-foreground">Completely free, including shipping and processing. Use <strong className="text-foreground">{FREE_GHK_CODE}</strong> at checkout. Limit one per customer. Research use only.</p>
+        <p className="mt-2 text-sm font-semibold text-primary-glow">{giftStatus?.claimed ? `Gift claimed${giftStatus.orderRef ? ` · Order ${giftStatus.orderRef}` : ""}` : vialsLeft > 0 ? `Only ${vialsLeft} gift vials left — claim yours now.` : "All welcome gift vials have been claimed."}</p>
+        {!giftStatus?.claimed && vialsLeft > 0 && <Button asChild variant="gold" className="mt-4 rounded-full"><Link to="/checkout">Claim your free vial</Link></Button>}
       </section>
       {isAdmin && (
         <div className="mt-6 flex flex-wrap gap-3 rounded-lg border bg-surface p-4">

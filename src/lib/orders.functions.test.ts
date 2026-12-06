@@ -13,6 +13,7 @@ const storage = vi.hoisted(() => ({
   insert: vi.fn().mockResolvedValue({ error: null }),
   remove: vi.fn().mockResolvedValue({ error: null }),
   recent: vi.fn().mockResolvedValue({ error: null, count: 0 }),
+  giftClaim: vi.fn().mockResolvedValue({ error: null, count: 0 }),
   inventory: vi.fn().mockResolvedValue({ error: null, data: [{ slug: "retatrutide", vials_left: 10 }] }),
   sendEmail: vi.fn().mockResolvedValue({ sent: true }),
   completeReminder: vi.fn().mockResolvedValue({ error: null }),
@@ -35,7 +36,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
     from: (table: string) => {
       if (table === "usa_inventory") return { select: () => ({ order: () => ({ limit: storage.inventory }) }) };
       if (table === "checkout_reminders") return { update: () => ({ eq: () => ({ eq: storage.completeReminder }) }) };
-      return { insert: storage.insert, select: () => ({ eq: () => ({ gte: storage.recent }) }) };
+      return { insert: storage.insert, select: () => ({ eq: () => ({ gte: storage.recent, eq: storage.giftClaim }) }) };
     },
   },
 }));
@@ -60,6 +61,7 @@ describe("payment screenshot submission", () => {
     storage.upload.mockResolvedValue({ error: null });
     storage.insert.mockResolvedValue({ error: null });
     storage.recent.mockResolvedValue({ error: null, count: 0 });
+    storage.giftClaim.mockResolvedValue({ error: null, count: 0 });
     storage.sendEmail.mockResolvedValue({ sent: true });
     storage.inventory.mockResolvedValue({ error: null, data: [{ slug: "retatrutide", vials_left: 10 }] });
     storage.completeReminder.mockResolvedValue({ error: null });
@@ -80,14 +82,39 @@ describe("payment screenshot submission", () => {
     expect(storage.insert).toHaveBeenCalledWith(expect.objectContaining({ user_id: "verified-customer" }));
     expect(storage.completeReminder).toHaveBeenCalledTimes(1);
   });
-  it("saves a signed-in free-vial-only order with no merchandise purchase", async () => {
+  it("saves a completely free gift order without payment or a screenshot", async () => {
     storage.customerId.mockResolvedValueOnce("verified-customer");
     storage.inventory.mockResolvedValueOnce({ error: null, data: [{ slug: "ghk-cu", vials_left: 10 }] });
     const data = submission(new File(["proof"], "proof.png", { type: "image/png" }));
     data.set("items", "[]");
     data.set("coupon", "FREEGHK");
-    expect(await submitOrder({ data })).toMatchObject({ ok: true, subtotal: 0, shipping: 9, total: 11.99 });
-    expect(storage.insert).toHaveBeenCalledWith(expect.objectContaining({ user_id: "verified-customer", items: [expect.objectContaining({ slug: "ghk-cu", qty: 1, unitPrice: 0 })] }));
+    data.delete("proof");
+    expect(await submitOrder({ data })).toMatchObject({ ok: true, subtotal: 0, shipping: 0, total: 0 });
+    expect(storage.upload).not.toHaveBeenCalled();
+    expect(storage.insert).toHaveBeenCalledWith(expect.objectContaining({ user_id: "verified-customer", gift_code: "FREEGHK", processing_fee: 0, proof_path: "free-gift/no-payment-required", items: [expect.objectContaining({ slug: "ghk-cu", qty: 1, unitPrice: 0 })] }));
+  });
+
+  it("rejects a second gift claim by the same customer before saving", async () => {
+    storage.customerId.mockResolvedValueOnce("verified-customer");
+    storage.giftClaim.mockResolvedValueOnce({ error: null, count: 1 });
+    const data = submission(new File(["proof"], "proof.png", { type: "image/png" }));
+    data.set("items", "[]");
+    data.set("coupon", "FREEGHK");
+    data.delete("proof");
+    expect(await submitOrder({ data })).toEqual({ ok: false, error: "You have already used your free GHK-Cu gift. This code is limited to one per customer." });
+    expect(storage.insert).not.toHaveBeenCalled();
+  });
+
+  it("rejects simultaneous repeat claims through the database uniqueness rule", async () => {
+    storage.customerId.mockResolvedValueOnce("verified-customer");
+    storage.inventory.mockResolvedValueOnce({ error: null, data: [{ slug: "ghk-cu", vials_left: 10 }] });
+    storage.insert.mockResolvedValueOnce({ error: { code: "23505", message: "duplicate key value violates unique constraint orders_one_free_ghk_per_customer" } });
+    const data = submission(new File(["proof"], "proof.png", { type: "image/png" }));
+    data.set("items", "[]");
+    data.set("coupon", "FREEGHK");
+    data.delete("proof");
+    expect(await submitOrder({ data })).toEqual({ ok: false, error: "You have already used your free GHK-Cu gift. This code is limited to one per customer." });
+    expect(storage.remove).not.toHaveBeenCalled();
   });
 
   it("rejects a guest gift claim before upload or order saving", async () => {
@@ -137,7 +164,7 @@ describe("payment screenshot submission", () => {
         customerName: "Upload Test", orderRef: "AU-ABCDEF",
         items: [{ slug: "retatrutide", name: "GLP-RT", size: "5 mg", qty: 1, unitPrice: 35, total: 35 }],
         subtotal: 35, shipping: 9, processingFee: 2.99, total: 46.99,
-        paymentMethod: "Zelle", shippingAddress: "123 Test Street, Miami, FL 33182",
+        paymentMethod: "Zelle", freeGift: false, shippingAddress: "123 Test Street, Miami, FL 33182",
       },
     });
     const savedAt = storage.insert.mock.invocationCallOrder[0];

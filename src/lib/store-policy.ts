@@ -1,6 +1,6 @@
 export const BUSINESS_ADDRESS = "12950 NW 17th St, Miami, FL 33182, United States";
-export const POLICY_VERSION = "2026-11-25-black-friday";
-export const POLICY_DATE = "November 25, 2026";
+export const POLICY_VERSION = "2026-12-06-free-welcome-gift";
+export const POLICY_DATE = "December 6, 2026";
 export const SHIPPING_FLAT_RATE = 9;
 export const FREE_SHIPPING_THRESHOLD = 150;
 export const QUALITY_REFUND_CREDIT = 20;
@@ -59,10 +59,13 @@ export function freeGhkEligible(code: string | undefined, signedIn: boolean): bo
   return signedIn && (code ?? "").trim().toUpperCase() === FREE_GHK_CODE;
 }
 
-/** A gift still ships from the USA even when merchandise subtotal is zero. */
+export const FREE_GHK_PROMOTION_STOCK = 10;
+export function freeGhkVialsLeft(stock: number | null | undefined): number {
+  return Math.max(0, Math.min(FREE_GHK_PROMOTION_STOCK, stock ?? FREE_GHK_PROMOTION_STOCK));
+}
+
+/** The gift alone is completely free; merchandise in a mixed order keeps normal charges. */
 export function checkoutTotals(subtotal: number, opts: { warehouseSubtotal?: number; now?: Date; freeGhk?: boolean } = {}) {
-  const totals = orderTotals(subtotal, opts);
-  const regularSubtotal = subtotal - (opts.warehouseSubtotal ?? 0);
-  const shipping = opts.freeGhk && regularSubtotal === 0 ? totals.shipping + SHIPPING_FLAT_RATE : totals.shipping;
-  return { ...totals, shipping, total: Math.round((totals.subtotal + shipping + totals.processingFee) * 100) / 100 };
+  if (opts.freeGhk && subtotal === 0) return { subtotal: 0, shipping: 0, processingFee: 0, total: 0 };
+  return orderTotals(subtotal, opts);
 }

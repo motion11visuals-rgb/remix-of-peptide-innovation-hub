@@ -14,10 +14,11 @@ interface Props {
   processingFee?: number
   total?: number
   paymentMethod?: string
+  freeGift?: boolean
   shippingAddress?: string
 }
 
-function OrderConfirmation({ customerName, orderRef, items = [], subtotal = 0, shipping = 0, processingFee = 0, total = 0, paymentMethod, shippingAddress }: Props) {
+function OrderConfirmation({ customerName, orderRef, items = [], subtotal = 0, shipping = 0, processingFee = 0, total = 0, paymentMethod, freeGift = false, shippingAddress }: Props) {
   return (
     <Html lang="en" dir="ltr">
       <Head />
@@ -29,7 +30,7 @@ function OrderConfirmation({ customerName, orderRef, items = [], subtotal = 0, s
           <Text>Hi {customerName || 'there'},</Text>
           <Text>Thank you for your order. Your reference is <strong>{orderRef || 'shown on your checkout confirmation'}</strong>.</Text>
           <Section style={styles.notice}>
-            <Text style={styles.noticeText}>We’ll get your shipping label ready as soon as possible after payment verification and research eligibility review. Order processing takes {ORDER_PROCESSING_LABEL}; carrier transit time is additional. This email does not mean your order has shipped.</Text>
+            <Text style={styles.noticeText}>We’ll get your shipping label ready as soon as possible after {freeGift ? 'research eligibility review' : 'payment verification and research eligibility review'}. Order processing takes {ORDER_PROCESSING_LABEL}; carrier transit time is additional. This email does not mean your order has shipped.</Text>
           </Section>
           <Heading as="h2" style={styles.subheading}>Order details</Heading>
           {items.map((item, index) => (
@@ -41,7 +42,7 @@ function OrderConfirmation({ customerName, orderRef, items = [], subtotal = 0, s
           <Hr style={styles.rule} />
           <Text>Merchandise: {formatPrice(subtotal)}<br />Shipping: {shipping === 0 ? 'Free' : formatPrice(shipping)}<br />Processing fee: {formatPrice(processingFee)}</Text>
           <Text><strong>Total: {formatPrice(total)}</strong></Text>
-          {paymentMethod && <Text>Payment method: {paymentMethod}. Your payment screenshot has been received and is pending review. This receipt does not confirm payment settlement.</Text>}
+          {freeGift ? <Text>No payment was required. Your free welcome gift includes free shipping and no processing fee.</Text> : paymentMethod && <Text>Payment method: {paymentMethod}. Your payment screenshot has been received and is pending review. This receipt does not confirm payment settlement.</Text>}
           {shippingAddress && <><Heading as="h2" style={styles.subheading}>Shipping address</Heading><Text>{shippingAddress}</Text></>}
           <Hr style={styles.rule} />
           <Text style={styles.small}>Keep your order reference for any questions. All products are for laboratory research use only. Not for human consumption.</Text>

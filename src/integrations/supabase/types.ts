@@ -96,6 +96,7 @@ export type Database = {
           customer_name: string
           discount: number
           email: string
+          gift_code: string | null
           id: string
           items: NonNullable<Json>
           lab_tools_total: number
@@ -125,6 +126,7 @@ export type Database = {
           customer_name: string
           discount?: number
           email: string
+          gift_code?: string | null
           id?: string
           items: NonNullable<Json>
           lab_tools_total?: number
@@ -153,6 +155,7 @@ export type Database = {
           customer_name?: string
           discount?: number
           email?: string
+          gift_code?: string | null
           id?: string
           items?: NonNullable<Json>
           lab_tools_total?: number
