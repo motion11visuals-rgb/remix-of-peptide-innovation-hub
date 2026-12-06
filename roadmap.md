@@ -1,5 +1,8 @@
 # Current work
 
+- [x] Hide the gift code from the signed-out welcome offer and guest checkout hint; keep it in the signed-in account.
+- [x] Verify the code is hidden in the welcome offer and guest checkout, and revealed in a temporary signed-in customer's account.
+
 - [x] Make customer sign-in prominent on desktop and phones.
 - [x] Add a dismissible free GHK-Cu offer after research verification using the current coupon terms.
 - [x] Check whether customers can view past orders (not currently available).

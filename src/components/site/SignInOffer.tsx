@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Gift, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FREE_GHK_CODE } from "@/lib/store-policy";
 
 export function SignInOffer({ onDismiss }: { onDismiss: () => void }) {
   return (
@@ -17,13 +16,10 @@ export function SignInOffer({ onDismiss }: { onDismiss: () => void }) {
           <p className="mt-2 text-sm text-muted-foreground">One free GHK-Cu 50 mg research vial. No minimum purchase. Just a free account.</p>
         </div>
       </div>
-      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <div className="rounded-lg border border-dashed border-primary/50 bg-background/70 px-3 py-2">
-          <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Your checkout code</p>
-          <p className="font-display text-lg font-semibold tracking-widest text-foreground">{FREE_GHK_CODE}</p>
-        </div>
-        <Button asChild variant="gold" size="lg" className="h-12 rounded-full px-4 sm:px-6">
-          <Link to="/auth">Sign in / Join <ArrowRight /></Link>
+      <div className="mt-4">
+        <p className="mb-3 text-sm text-muted-foreground">Your free-vial code will appear in your account after you sign in or join.</p>
+        <Button asChild variant="gold" size="lg" className="h-12 w-full rounded-full px-4 sm:px-6">
+          <Link to="/auth">Sign in / Join to get your code <ArrowRight /></Link>
         </Button>
       </div>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">No subscription or required marketing opt-in. Shipping and processing fees apply. Research use only.</p>

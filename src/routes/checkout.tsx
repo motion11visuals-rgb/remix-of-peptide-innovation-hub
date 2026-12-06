@@ -440,7 +440,7 @@ function Checkout() {
             </ul>
             <div className="mt-4 border-t pt-4">
               <Label htmlFor="coupon">Coupon code</Label>
-              <Input id="coupon" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={FREE_GHK_CODE} className="mt-1.5 uppercase" autoComplete="off" />
+              <Input id="coupon" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={user ? FREE_GHK_CODE : "Enter your code"} className="mt-1.5 uppercase" autoComplete="off" />
               {couponTyped && (
                 <p className={`mt-1.5 text-xs ${freeGhk ? "text-primary" : "text-muted-foreground"}`}>
                   {freeGhk ? "Free GHK-Cu 50 mg added — no minimum purchase!" : coupon.trim().toUpperCase() === FREE_GHK_CODE ? "Sign in to claim your free GHK-Cu. No minimum purchase." : "That code isn't valid."}
