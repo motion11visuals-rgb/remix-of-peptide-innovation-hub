@@ -80,6 +80,23 @@ describe("payment screenshot submission", () => {
     expect(storage.insert).toHaveBeenCalledWith(expect.objectContaining({ user_id: "verified-customer" }));
     expect(storage.completeReminder).toHaveBeenCalledTimes(1);
   });
+  it("saves a signed-in free-vial-only order with no merchandise purchase", async () => {
+    storage.customerId.mockResolvedValueOnce("verified-customer");
+    storage.inventory.mockResolvedValueOnce({ error: null, data: [{ slug: "ghk-cu", vials_left: 10 }] });
+    const data = submission(new File(["proof"], "proof.png", { type: "image/png" }));
+    data.set("items", "[]");
+    data.set("coupon", "FREEGHK");
+    expect(await submitOrder({ data })).toMatchObject({ ok: true, subtotal: 0, shipping: 9, total: 11.99 });
+    expect(storage.insert).toHaveBeenCalledWith(expect.objectContaining({ user_id: "verified-customer", items: [expect.objectContaining({ slug: "ghk-cu", qty: 1, unitPrice: 0 })] }));
+  });
+
+  it("rejects a guest gift claim before upload or order saving", async () => {
+    const data = submission(new File(["proof"], "proof.png", { type: "image/png" }));
+    data.set("coupon", "FREEGHK");
+    expect(await submitOrder({ data })).toEqual({ ok: false, error: "Please sign in to claim your free GHK-Cu vial." });
+    expect(storage.upload).not.toHaveBeenCalled();
+    expect(storage.insert).not.toHaveBeenCalled();
+  });
 
   it("rejects insufficient USA stock before uploading payment proof", async () => {
     storage.inventory.mockResolvedValueOnce({ error: null, data: [{ slug: "retatrutide", vials_left: 0 }] });

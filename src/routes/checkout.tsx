@@ -23,7 +23,7 @@ import { useAuth } from "@/lib/auth";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/lib/payments";
 import { BRAND, formatPrice } from "@/lib/products";
 import { cn } from "@/lib/utils";
-import { FREE_GHK_CODE, FREE_GHK_MIN, freeGhkEligible, orderTotals, saleDiscount, saleActive, POLICY_VERSION, ORDER_PROCESSING_LABEL, SHIPPING_FLAT_RATE, FREE_SHIPPING_THRESHOLD } from "@/lib/store-policy";
+import { FREE_GHK_CODE, freeGhkEligible, checkoutTotals, saleDiscount, saleActive, POLICY_VERSION, ORDER_PROCESSING_LABEL, SHIPPING_FLAT_RATE, FREE_SHIPPING_THRESHOLD } from "@/lib/store-policy";
 
 export const Route = createFileRoute("/checkout")({
   staticData: { sitemap: false },
@@ -70,7 +70,7 @@ function Checkout() {
   const cart = useCart();
   const queryClient = useQueryClient();
   const { user, ready: authReady } = useAuth();
-  const stockError = stockProblem(cart.lines, useInventory());
+  const inventory = useInventory();
   const send = useServerFn(submitOrder);
   const fetchProfile = useServerFn(getMyProfile);
   const saveCheckoutStart = useServerFn(recordCheckoutStart);
@@ -92,9 +92,10 @@ function Checkout() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState<{ orderRef: string; total: number; method: string; emailStatus: "sent" | "suppressed" | "unavailable" } | null>(null);
   const whSub = cart.lines.filter((l) => isKitSlug(l.slug)).reduce((s, l) => s + (lineDetails(l)?.total ?? 0), 0);
-  const baseTotals = orderTotals(cart.subtotal, { warehouseSubtotal: whSub });
+  const freeGhk = freeGhkEligible(coupon, Boolean(user));
+  const stockError = stockProblem(freeGhk ? [...cart.lines, { slug: "ghk-cu", qty: 1 }] : cart.lines, inventory);
+  const baseTotals = checkoutTotals(cart.subtotal, { warehouseSubtotal: whSub, freeGhk });
   const discount = saleDiscount(cart.subtotal - whSub, whSub);
-  const freeGhk = freeGhkEligible(coupon, cart.subtotal - discount);
   const couponTyped = coupon.trim() !== "";
   const totals = { ...baseTotals, discount, total: Math.round((baseTotals.total - discount) * 100) / 100 };
   const fileInput = useRef<HTMLInputElement>(null);
@@ -224,11 +225,17 @@ function Checkout() {
     );
   }
 
-  if (cart.ready && cart.lines.length === 0) {
+  if (cart.ready && cart.lines.length === 0 && !freeGhk) {
     return (
       <div className="mx-auto max-w-xl px-6 pt-24 text-center">
         <h1 className="text-4xl font-semibold text-foreground">Your cart is empty</h1>
-        <p className="mt-4 text-muted-foreground">Add some compounds to your cart before checking out.</p>
+        <p className="mt-4 text-muted-foreground">Browse the catalog, or claim your free GHK-Cu 50 mg research vial with no minimum purchase.</p>
+        {authReady && (user ? (
+          <div className="mt-6 rounded-lg border bg-card-gradient p-5">
+            <p className="text-sm text-muted-foreground">Your vial is $0. Shipping is $9 and processing is $2.99. No subscription or required marketing opt-in.</p>
+            <Button variant="gold" className="mt-4" onClick={() => setCoupon(FREE_GHK_CODE)}>Claim free GHK-Cu</Button>
+          </div>
+        ) : <Button asChild variant="goldOutline" className="mt-6"><Link to="/auth">Sign in to claim your free vial</Link></Button>)}
         <Button asChild variant="gold" size="lg" className="mt-8">
           <Link to="/products">Browse catalog</Link>
         </Button>
@@ -436,7 +443,7 @@ function Checkout() {
               <Input id="coupon" value={coupon} onChange={(e) => setCoupon(e.target.value)} placeholder={FREE_GHK_CODE} className="mt-1.5 uppercase" autoComplete="off" />
               {couponTyped && (
                 <p className={`mt-1.5 text-xs ${freeGhk ? "text-primary" : "text-muted-foreground"}`}>
-                  {freeGhk ? "Free GHK-Cu 50 mg added to your order!" : coupon.trim().toUpperCase() === FREE_GHK_CODE ? `Spend more than $${FREE_GHK_MIN} to get your free GHK-Cu.` : "That code isn't valid."}
+                  {freeGhk ? "Free GHK-Cu 50 mg added — no minimum purchase!" : coupon.trim().toUpperCase() === FREE_GHK_CODE ? "Sign in to claim your free GHK-Cu. No minimum purchase." : "That code isn't valid."}
                 </p>
               )}
             </div>

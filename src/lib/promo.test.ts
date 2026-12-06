@@ -36,18 +36,28 @@ describe("sale prices on product pages", () => {
 import { freeGhkEligible as _freeGhk } from "./store-policy";
 import { priceOrder as _priceOrder } from "./order-logic";
 describe("FREEGHK coupon", () => {
-  it("needs more than $50 after discounts", () => {
-    expect(_freeGhk("freeghk", 50.01)).toBe(true);
-    expect(_freeGhk("FREEGHK", 50)).toBe(false);
-    expect(_freeGhk("WRONG", 200)).toBe(false);
+  it("requires sign-in but no minimum purchase", () => {
+    expect(_freeGhk("freeghk", true)).toBe(true);
+    expect(_freeGhk("FREEGHK", false)).toBe(false);
+    expect(_freeGhk("WRONG", true)).toBe(false);
   });
   it("adds one free GHK-Cu line without changing the total", () => {
     const later = new Date("2027-01-01");
     const items = [{ slug: "ghk-cu", size: "50 mg", qty: 3 }];
     const a = _priceOrder(items, later)!;
-    const b = _priceOrder(items, later, "FREEGHK")!;
+    const b = _priceOrder(items, later, "FREEGHK", true)!;
     expect(b.lines).toHaveLength(2);
     expect(b.lines[1]).toMatchObject({ slug: "ghk-cu", qty: 1, total: 0 });
     expect(b.total).toBe(a.total);
+  });
+  it("allows a signed-in customer to claim just the gift without buying anything", () => {
+    const gift = _priceOrder([], after, "FREEGHK", true);
+    expect(gift?.lines).toEqual([{ slug: "ghk-cu", name: "GHK-Cu (FREE · coupon)", size: "50 mg", qty: 1, unitPrice: 0, total: 0 }]);
+    expect(gift).toMatchObject({ subtotal: 0, shipping: 9, processingFee: 2.99, total: 11.99 });
+    expect(_priceOrder([], after, "FREEGHK", false)).toBeNull();
+  });
+  it("keeps USA gift delivery separate from China warehouse shipping", () => {
+    const priced = _priceOrder([{ slug: "cw-synthesia-h2o", size: getKit("cw-synthesia-h2o")!.sizes[0]!.label, qty: 1 }], after, "FREEGHK", true);
+    expect(priced?.shipping).toBe(44);
   });
 });

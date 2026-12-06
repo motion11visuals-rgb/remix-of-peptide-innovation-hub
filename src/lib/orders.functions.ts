@@ -3,6 +3,7 @@ import { z } from "zod";
 import { normalizeProof, orderFieldsSchema, orderItemSchema, priceOrder, validateProof } from "./order-logic";
 import { stockProblem } from "./inventory-logic";
 import { optionalCustomerId } from "./order-auth";
+import { FREE_GHK_CODE } from "./store-policy";
 
 type SubmitResult = { ok: true; orderRef: string; subtotal: number; shipping: number; total: number; emailStatus: "sent" | "suppressed" | "unavailable" } | { ok: false; error: string };
 
@@ -44,7 +45,12 @@ export const submitOrder = createServerFn({ method: "POST" })
       return { ok: false, error: "Your cart could not be read. Please try again." };
     }
     const items = z.array(orderItemSchema).max(50).safeParse(rawItems);
-    const priced = items.success ? priceOrder(items.data, new Date(), str(data, "coupon")) : null;
+    const customerId = await optionalCustomerId();
+    const coupon = str(data, "coupon");
+    if (coupon?.trim().toUpperCase() === FREE_GHK_CODE && !customerId) {
+      return { ok: false, error: "Please sign in to claim your free GHK-Cu vial." };
+    }
+    const priced = items.success ? priceOrder(items.data, new Date(), coupon, Boolean(customerId)) : null;
     if (!priced) return { ok: false, error: "Your cart has an item that is sold out or no longer carried. Please update your cart." };
 
     const proof = data.get("proof");
@@ -77,7 +83,6 @@ export const submitOrder = createServerFn({ method: "POST" })
       return { ok: false, error: "We couldn't upload your screenshot. Please try again." };
     }
 
-    const customerId = await optionalCustomerId();
     const insert = await supabaseAdmin.from("orders").insert({
       user_id: customerId,
       order_ref: f.orderRef,

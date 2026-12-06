@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { isGateValid, validateGate } from "./research-gate";
+import { isGateValid, shouldShowSignInOffer, validateGate } from "./research-gate";
 
 describe("research visitor gate", () => {
+  it("offers sign-in only after research verification and session loading", () => {
+    expect(shouldShowSignInOffer(false, true, false, false, false)).toBe(false);
+    expect(shouldShowSignInOffer(true, false, false, false, false)).toBe(false);
+    expect(shouldShowSignInOffer(true, true, false, false, false)).toBe(true);
+  });
+
+  it("hides the offer when dismissed, signed in, or on an excluded page", () => {
+    expect(shouldShowSignInOffer(true, true, false, true, false)).toBe(false);
+    expect(shouldShowSignInOffer(true, true, true, false, false)).toBe(false);
+    expect(shouldShowSignInOffer(true, true, false, false, true)).toBe(false);
+  });
+
   it("accepts when both boxes are checked", () => {
     expect(validateGate({ isAdult: true, researchOnly: true })).toEqual({});
   });

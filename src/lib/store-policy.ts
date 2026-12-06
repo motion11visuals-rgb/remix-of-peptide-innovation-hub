@@ -53,9 +53,16 @@ export function salePrice(price: number, warehouse = false, now: Date = new Date
   if (!saleActive(now)) return price;
   return Math.round(price * 100 * (1 - (warehouse ? WAREHOUSE_SALE_RATE : US_SALE_RATE))) / 100;
 }
-/** Coupon: one free GHK-Cu vial when merchandise after sale discounts is more than $50. */
+/** Signed-in welcome gift: one free GHK-Cu vial, no minimum merchandise purchase. */
 export const FREE_GHK_CODE = "FREEGHK";
-export const FREE_GHK_MIN = 50;
-export function freeGhkEligible(code: string | undefined, merchAfterDiscount: number): boolean {
-  return (code ?? "").trim().toUpperCase() === FREE_GHK_CODE && Math.round(merchAfterDiscount * 100) > FREE_GHK_MIN * 100;
+export function freeGhkEligible(code: string | undefined, signedIn: boolean): boolean {
+  return signedIn && (code ?? "").trim().toUpperCase() === FREE_GHK_CODE;
+}
+
+/** A gift still ships from the USA even when merchandise subtotal is zero. */
+export function checkoutTotals(subtotal: number, opts: { warehouseSubtotal?: number; now?: Date; freeGhk?: boolean } = {}) {
+  const totals = orderTotals(subtotal, opts);
+  const regularSubtotal = subtotal - (opts.warehouseSubtotal ?? 0);
+  const shipping = opts.freeGhk && regularSubtotal === 0 ? totals.shipping + SHIPPING_FLAT_RATE : totals.shipping;
+  return { ...totals, shipping, total: Math.round((totals.subtotal + shipping + totals.processingFee) * 100) / 100 };
 }

@@ -38,6 +38,8 @@ use the editor.
 - Shared header/footer wrap `<Outlet />` in `src/routes/__root.tsx`; pages render only their own content.
 - Cart state lives in a browser-local provider (`src/lib/cart.tsx`) with pure math in `src/lib/cart-logic.ts` (tested); checkout hands the cart summary to the contact form because no payment provider is connected.
 - Visitor entry gate rules live in `src/lib/research-gate.ts` (tested) and are stored per browser; the gate overlay mounts once in `__root.tsx`.
+- The entry gate owns the dismissible signed-out welcome offer; its tested visibility rule waits for verification and auth readiness, while offer copy reads the shared coupon constants to avoid mismatched checkout terms.
+- FREEGHK eligibility requires a verified customer identity on server submission; gift-only checkout uses shared checkoutTotals and the same stock deduction as paid merchandise, with no merchandise minimum.
 - Checkout writes orders and payment screenshots only through the `submitOrder` server function (`src/lib/orders.functions.ts`), which re-prices from the catalog; the orders table and payment-proofs bucket have no visitor access.
 - Checkout uses a visible native image picker and applies `normalizeProof` in both selection and server submission for missing phone MIME types; shared validation preserves supported image formats and the 10 MB limit.
 - Marketing opt-in emails from the entry gate go only to the private `marketing_signups` table via `subscribeMarketing` (src/lib/marketing.functions.ts); promos are sent from an external newsletter service, never the app-email sender.

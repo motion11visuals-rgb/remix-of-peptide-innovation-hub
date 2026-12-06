@@ -1,35 +1,17 @@
-# Requested updates
-- [x] Add customer sign-up/sign-in, account contact details, and explicit promotion/reminder permissions; verified with a temporary customer account.
-- [x] Add an owner-only customer list with email, phone, permissions, and unfinished checkout details; verified with a temporary owner account.
-- [x] Provide the customer-account database setup for the owner's separate Vercel-connected database; automatic reminders are paused for now, and the owner will text customers manually.
-- [ ] Activate customer accounts on the Vercel website — blocked on the owner running synthesia-customer-accounts-setup.sql in the separate database and redeploying Vercel.
-- [x] Decrease USA vial stock atomically for saved orders and show live counts; verified a two-vial order changes Reta from 10 to 8 and restored test stock to 10.
-- [ ] Activate live inventory on the separate Vercel database — blocked on the owner running usa-live-inventory-setup.sql in that database and redeploying Vercel.
-- [x] Update order reads and approvals to verify the owner's token with getUser against the browser's paired connection; token/configuration regression tests pass.
-- [ ] Confirm orders load on the live Vercel site after redeployment — blocked on the external deployment and an owner sign-in; preview owner verification also awaits owner sign-in.
-- [x] Add and verify automatic order-details email with shipping label pending notice; checkout test AU-98UMGE saved and a sent event confirmed for the owner's Gmail.
-- [ ] Activate order emails on the separate Vercel site — blocked because Lovable's managed sending credential is not provided there; Lovable-hosted production requires publishing.
-- [x] Owner can approve orders ("Review successful") on the orders page; orders page no longer needs a private server key.
-- [x] Check photo rejection throughout selection, submission, storage configuration, and owner-view code; normalize missing phone MIME types consistently without altering past orders.
-- [ ] Fix the reproduced live screenshot storage error — blocked on the Vercel “proof upload failed” log; no matching Cloud logs are available.
-- [x] Fix and verify payment screenshot attachment on phone-sized checkout.
-- [x] Change shipping to $9 throughout checkout, saved order pricing, and policies; verify.
-- [x] Remove the canceled lab-tools set and add and verify a flat $2 processing fee per order.
-- [x] Improve homepage and every product's search metadata and structured data; verify rendered results.
-- [x] Add the owner-confirmed 150+ lifetime completed orders to the homepage.
-- [x] Update processing time to 1–2 days throughout shipping information.
-- [x] Remove sample COA data; add motto and included laboratory directions/applicable COA information.
-- [x] Replace Lipo-C powder photograph with red liquid; verify pages.
-- [x] Add business address, disclaimers, and six footer policy links.
-- [x] Draft privacy, terms, research-use, shipping, returns, and accessibility pages.
-- [x] Charge $9 shipping unless merchandise subtotal exceeds $150; persist and verify totals.
-- [x] Test shipping boundaries and checkout; review final changes.
-- [x] Set additional quality-refund website credit to $20 (handled manually by the store).
-- [x] Pre-publish check: tests, all routes, gate, cart, checkout, order + screenshot storage, mobile.
-- [x] Confirm customer orders, promo emails, and payment screenshots are locked from visitors.
-- [x] Fix mobile hero: headline was unreadable over the vial photo on both home and quality pages.
-- [ ] Keep test orders and test promo email in the database until the owner deletes them (owner's choice).
+# Current work
 
-- [x] Verify live HTTPS redirects and crawl access; align all public canonical and sitemap URLs to the final HTTPS www host.
-- [ ] Confirm Google HTTPS validation after Vercel redeploys — blocked on external deployment and Google’s validation process.
-- [x] Add blue Telegram button, footer link and contact link pointing at the address decoded from the owner's QR code photo.
+- [x] Make customer sign-in prominent on desktop and phones.
+- [x] Add a dismissible free GHK-Cu offer after research verification using the current coupon terms.
+- [x] Check whether customers can view past orders (not currently available).
+- [x] Confirm no minimum purchase for the sign-in gift.
+- [x] Enable signed-in customers to claim a free vial without buying other items.
+- [x] Confirm delivery charges: latest selection retains $9 shipping and $2.99 processing.
+- [x] Check signed-in gift checkout and updated offer in the running site with a temporary customer; no real order or payment submitted.
+
+## Existing external follow-ups
+- [ ] Activate customer accounts on Vercel — owner must run the supplied customer-account setup in their separate database and redeploy.
+- [ ] Activate live inventory on Vercel — owner must run the supplied inventory setup in their separate database and redeploy.
+- [ ] Confirm owner orders and screenshot storage on the live Vercel site — waits on deployment and owner sign-in/logs.
+- [ ] Activate order emails on Vercel — managed sending credentials are not provided there.
+- [ ] Confirm Google HTTPS validation — waits on deployment and Google's validation process.
+- [ ] Keep existing test orders and promo signup until the owner chooses to delete them.

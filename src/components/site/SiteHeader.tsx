@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, UserRound, X } from "lucide-react";
+import { ArrowRight, Menu, UserRound, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BRAND } from "@/lib/products";
@@ -39,7 +39,7 @@ export function SiteHeader() {
       </div>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <Logo />
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-4 lg:flex">
           {NAV.map((n) => (
             <Link
               key={n.to}
@@ -53,16 +53,16 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-3">
           {ready && (
-            <Button asChild variant="ghost" size="sm" aria-label={user ? "My account" : "Customer sign in"}>
-              <Link to={user ? "/account" : "/auth"}><UserRound /><span className="hidden sm:inline">{user ? "Account" : "Sign in"}</span></Link>
+            <Button asChild variant="gold" size="lg" className="hidden rounded-full px-5 md:inline-flex" aria-label={user ? "My account" : "Customer sign in"}>
+              <Link to={user ? "/account" : "/auth"}><UserRound /><span>{user ? "My account" : "Sign in / Join"}</span></Link>
             </Button>
           )}
-          <Button asChild variant="gold" size="sm" className="hidden md:inline-flex">
+          <Button asChild variant="goldOutline" size="sm" className="hidden xl:inline-flex">
             <Link to="/products">Shop peptides</Link>
           </Button>
           <CartButton />
           <button
-            className="text-foreground md:hidden"
+            className="text-foreground lg:hidden"
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? "Close menu" : "Open menu"}
           >
@@ -70,8 +70,17 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
+      {ready && (
+        <div className="border-t bg-accent/50 px-4 py-2 md:hidden">
+          <Button asChild variant="gold" className="h-11 w-full rounded-full" aria-label={user ? "My account" : "Customer sign in"}>
+            <Link to={user ? "/account" : "/auth"} onClick={() => setOpen(false)}>
+              <UserRound /> {user ? "My account" : "Sign in / Create account"} <ArrowRight />
+            </Link>
+          </Button>
+        </div>
+      )}
       {open && (
-        <nav className="flex flex-col gap-1 border-t px-6 py-4 md:hidden">
+        <nav className="flex flex-col gap-1 border-t px-6 py-4 lg:hidden">
           {NAV.map((n) => (
             <Link
               key={n.to}

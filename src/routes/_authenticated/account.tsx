@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { FREE_GHK_CODE } from "@/lib/store-policy";
 
 export const Route = createFileRoute("/_authenticated/account")({
   staticData: { sitemap: false },
@@ -70,6 +71,12 @@ function AccountPage() {
         </div>
         <Button variant="outline" onClick={() => void signOut()}>Sign out</Button>
       </div>
+      <section aria-label="Your free GHK-Cu gift" className="mt-6 rounded-xl border border-primary/50 bg-card-gradient p-5 shadow-card">
+        <p className="eyebrow">Your welcome gift</p>
+        <h2 className="mt-2 font-classic text-xl">A free GHK-Cu 50 mg vial</h2>
+        <p className="mt-2 text-sm text-muted-foreground">No minimum purchase. No subscription or required marketing opt-in. Use <strong className="text-foreground">{FREE_GHK_CODE}</strong> at checkout. Shipping and processing fees apply. Research use only.</p>
+        <Button asChild variant="gold" className="mt-4 rounded-full"><Link to="/checkout">Claim your free vial</Link></Button>
+      </section>
       {isAdmin && (
         <div className="mt-6 flex flex-wrap gap-3 rounded-lg border bg-surface p-4">
           <Button asChild variant="goldOutline" size="sm"><Link to="/admin/orders">Owner orders</Link></Button>

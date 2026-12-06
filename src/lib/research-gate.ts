@@ -13,6 +13,10 @@ export const GATE_STORAGE_KEY = "aurum-research-gate";
 /** Visitors are asked again after this many days. */
 export const GATE_VALID_DAYS = 30;
 
+export function shouldShowSignInOffer(verified: boolean, authReady: boolean, signedIn: boolean, dismissed: boolean, excludedPage: boolean): boolean {
+  return verified && authReady && !signedIn && !dismissed && !excludedPage;
+}
+
 export function validateGate(input: GateInput): GateErrors {
   const errors: GateErrors = {};
   if (!input.isAdult) errors.isAdult = "You must confirm you are 21 or older.";

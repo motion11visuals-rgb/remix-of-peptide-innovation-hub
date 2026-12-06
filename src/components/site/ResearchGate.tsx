@@ -3,20 +3,27 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BRAND } from "@/lib/products";
-import { GATE_STORAGE_KEY, isGateValid, readGateRecord, validateGate, type GateErrors, type GateInput } from "@/lib/research-gate";
+import { GATE_STORAGE_KEY, isGateValid, readGateRecord, shouldShowSignInOffer, validateGate, type GateErrors, type GateInput } from "@/lib/research-gate";
 import { cn } from "@/lib/utils";
 import { Link, useLocation } from "@tanstack/react-router";
 import { isPolicyPath } from "@/lib/store-policy";
+import { useAuth } from "@/lib/auth";
+import { SignInOffer } from "./SignInOffer";
 
 export function ResearchGate() {
   const pathname = useLocation({ select: (location) => location.pathname });
   const policyPage = isPolicyPath(pathname) || pathname === "/auth" || pathname.startsWith("/admin");
   const [show, setShow] = useState(false);
+  const [verified, setVerified] = useState(false);
+  const [offerDismissed, setOfferDismissed] = useState(false);
+  const { user, ready } = useAuth();
   const [form, setForm] = useState<GateInput>({ isAdult: false, researchOnly: false });
   const [errors, setErrors] = useState<GateErrors>({});
 
   useEffect(() => {
-    if (!isGateValid(readGateRecord(), Date.now())) setShow(true);
+    const accepted = isGateValid(readGateRecord(), Date.now());
+    setVerified(accepted);
+    if (!accepted) setShow(true);
   }, []);
 
   useEffect(() => {
@@ -28,7 +35,11 @@ export function ResearchGate() {
     };
   }, [show, policyPage]);
 
-  if (!show || policyPage) return null;
+  if (!show || policyPage) {
+    return shouldShowSignInOffer(verified, ready, Boolean(user), offerDismissed, policyPage || pathname === "/reset-password")
+      ? <SignInOffer onDismiss={() => setOfferDismissed(true)} />
+      : null;
+  }
 
   function toggle(key: keyof GateInput, value: boolean) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -42,6 +53,7 @@ export function ResearchGate() {
     if (Object.keys(errs).length > 0) return;
     window.localStorage.setItem(GATE_STORAGE_KEY, JSON.stringify({ acceptedAt: Date.now() }));
     setShow(false);
+    setVerified(true);
   }
 
   const box = (key: keyof GateInput, label: string, children: ReactNode) => (
