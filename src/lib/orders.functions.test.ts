@@ -15,17 +15,28 @@ const storage = vi.hoisted(() => ({
   recent: vi.fn().mockResolvedValue({ error: null, count: 0 }),
   inventory: vi.fn().mockResolvedValue({ error: null, data: [{ slug: "retatrutide", vials_left: 10 }] }),
   sendEmail: vi.fn().mockResolvedValue({ sent: true }),
+  completeReminder: vi.fn().mockResolvedValue({ error: null }),
+  customerId: vi.fn().mockResolvedValue(null),
 }));
 
 vi.mock("@tanstack/react-start", () => ({
-  createServerFn: () => ({ inputValidator: () => ({ handler: (handler: unknown) => handler }) }),
+  createServerFn: () => {
+    const builder = {
+      middleware: () => builder,
+      inputValidator: () => ({ handler: (handler: unknown) => handler }),
+    };
+    return builder;
+  },
 }));
+vi.mock("./order-auth", () => ({ optionalCustomerId: storage.customerId }));
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     storage: { from: () => ({ upload: storage.upload, remove: storage.remove }) },
-    from: (table: string) => table === "usa_inventory"
-      ? { select: () => ({ order: () => ({ limit: storage.inventory }) }) }
-      : { insert: storage.insert, select: () => ({ eq: () => ({ gte: storage.recent }) }) },
+    from: (table: string) => {
+      if (table === "usa_inventory") return { select: () => ({ order: () => ({ limit: storage.inventory }) }) };
+      if (table === "checkout_reminders") return { update: () => ({ eq: () => ({ eq: storage.completeReminder }) }) };
+      return { insert: storage.insert, select: () => ({ eq: () => ({ gte: storage.recent }) }) };
+    },
   },
 }));
 vi.mock("./email-templates/send-email", () => ({ sendTemplateEmail: storage.sendEmail }));
@@ -51,6 +62,8 @@ describe("payment screenshot submission", () => {
     storage.recent.mockResolvedValue({ error: null, count: 0 });
     storage.sendEmail.mockResolvedValue({ sent: true });
     storage.inventory.mockResolvedValue({ error: null, data: [{ slug: "retatrutide", vials_left: 10 }] });
+    storage.completeReminder.mockResolvedValue({ error: null });
+    storage.customerId.mockResolvedValue(null);
   });
 
   it("normalizes a phone screenshot with missing MIME type before uploading and saving", async () => {
@@ -60,6 +73,14 @@ describe("payment screenshot submission", () => {
     expect(storage.insert).toHaveBeenCalledTimes(1);
     expect(storage.insert).toHaveBeenCalledWith(expect.objectContaining({ discount: 0 }));
   });
+  it("links a signed-in customer's order and closes their unfinished checkout", async () => {
+    storage.customerId.mockResolvedValueOnce("verified-customer");
+    const result = await submitOrder({ data: submission(new File(["proof"], "proof.png", { type: "image/png" })) });
+    expect(result.ok).toBe(true);
+    expect(storage.insert).toHaveBeenCalledWith(expect.objectContaining({ user_id: "verified-customer" }));
+    expect(storage.completeReminder).toHaveBeenCalledTimes(1);
+  });
+
   it("rejects insufficient USA stock before uploading payment proof", async () => {
     storage.inventory.mockResolvedValueOnce({ error: null, data: [{ slug: "retatrutide", vials_left: 0 }] });
     expect(await submitOrder({ data: submission(new File(["proof"], "proof.png", { type: "image/png" })) })).toMatchObject({ ok: false });

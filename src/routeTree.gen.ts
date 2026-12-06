@@ -19,14 +19,17 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as QualityRouteImport } from './routes/quality'
 import { Route as ResearchUseOnlyRouteImport } from './routes/research-use-only'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReturnPolicyRouteImport } from './routes/return-policy'
 import { Route as ShippingPolicyRouteImport } from './routes/shipping-policy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as ChinaWarehouseIndexRouteImport } from './routes/china-warehouse.index'
 import { Route as ChinaWarehouseSlugRouteImport } from './routes/china-warehouse.$slug'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
+import { Route as AuthenticatedAdminCustomersRouteImport } from './routes/_authenticated/admin.customers'
 import { Route as AuthenticatedAdminOrdersRouteImport } from './routes/_authenticated/admin.orders'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -79,6 +82,11 @@ const ResearchUseOnlyRoute = ResearchUseOnlyRouteImport.update({
   path: '/research-use-only',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReturnPolicyRoute = ReturnPolicyRouteImport.update({
   id: '/return-policy',
   path: '/return-policy',
@@ -98,6 +106,11 @@ const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ChinaWarehouseIndexRoute = ChinaWarehouseIndexRouteImport.update({
   id: '/china-warehouse/',
@@ -119,6 +132,12 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminCustomersRoute =
+  AuthenticatedAdminCustomersRouteImport.update({
+    id: '/admin/customers',
+    path: '/admin/customers',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminOrdersRoute =
   AuthenticatedAdminOrdersRouteImport.update({
     id: '/admin/orders',
@@ -142,14 +161,17 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/quality': typeof QualityRoute
   '/research-use-only': typeof ResearchUseOnlyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/return-policy': typeof ReturnPolicyRoute
   '/shipping-policy': typeof ShippingPolicyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/account': typeof AuthenticatedAccountRoute
   '/china-warehouse/$slug': typeof ChinaWarehouseSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/china-warehouse/': typeof ChinaWarehouseIndexRoute
   '/products/': typeof ProductsIndexRoute
+  '/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -163,14 +185,17 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/quality': typeof QualityRoute
   '/research-use-only': typeof ResearchUseOnlyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/return-policy': typeof ReturnPolicyRoute
   '/shipping-policy': typeof ShippingPolicyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/account': typeof AuthenticatedAccountRoute
   '/china-warehouse/$slug': typeof ChinaWarehouseSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/china-warehouse': typeof ChinaWarehouseIndexRoute
   '/products': typeof ProductsIndexRoute
+  '/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -186,14 +211,17 @@ export interface FileRoutesById {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/quality': typeof QualityRoute
   '/research-use-only': typeof ResearchUseOnlyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/return-policy': typeof ReturnPolicyRoute
   '/shipping-policy': typeof ShippingPolicyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/china-warehouse/$slug': typeof ChinaWarehouseSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/china-warehouse/': typeof ChinaWarehouseIndexRoute
   '/products/': typeof ProductsIndexRoute
+  '/_authenticated/admin/customers': typeof AuthenticatedAdminCustomersRoute
   '/_authenticated/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -209,14 +237,17 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/quality'
     | '/research-use-only'
+    | '/reset-password'
     | '/return-policy'
     | '/shipping-policy'
     | '/sitemap.xml'
     | '/terms'
+    | '/account'
     | '/china-warehouse/$slug'
     | '/products/$slug'
     | '/china-warehouse/'
     | '/products/'
+    | '/admin/customers'
     | '/admin/orders'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
@@ -230,14 +261,17 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/quality'
     | '/research-use-only'
+    | '/reset-password'
     | '/return-policy'
     | '/shipping-policy'
     | '/sitemap.xml'
     | '/terms'
+    | '/account'
     | '/china-warehouse/$slug'
     | '/products/$slug'
     | '/china-warehouse'
     | '/products'
+    | '/admin/customers'
     | '/admin/orders'
     | '/lovable/email/transactional/preview'
   id:
@@ -252,14 +286,17 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/quality'
     | '/research-use-only'
+    | '/reset-password'
     | '/return-policy'
     | '/shipping-policy'
     | '/sitemap.xml'
     | '/terms'
+    | '/_authenticated/account'
     | '/china-warehouse/$slug'
     | '/products/$slug'
     | '/china-warehouse/'
     | '/products/'
+    | '/_authenticated/admin/customers'
     | '/_authenticated/admin/orders'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
@@ -275,6 +312,7 @@ export interface RootRouteChildren {
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   QualityRoute: typeof QualityRoute
   ResearchUseOnlyRoute: typeof ResearchUseOnlyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ReturnPolicyRoute: typeof ReturnPolicyRoute
   ShippingPolicyRoute: typeof ShippingPolicyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -358,6 +396,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResearchUseOnlyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/return-policy': {
       id: '/return-policy'
       path: '/return-policy'
@@ -385,6 +430,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/account': {
+      id: '/_authenticated/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AuthenticatedAccountRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/china-warehouse/': {
       id: '/china-warehouse/'
@@ -414,6 +466,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/customers': {
+      id: '/_authenticated/admin/customers'
+      path: '/admin/customers'
+      fullPath: '/admin/customers'
+      preLoaderRoute: typeof AuthenticatedAdminCustomersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/orders': {
       id: '/_authenticated/admin/orders'
       path: '/admin/orders'
@@ -432,10 +491,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute
+  AuthenticatedAdminCustomersRoute: typeof AuthenticatedAdminCustomersRoute
   AuthenticatedAdminOrdersRoute: typeof AuthenticatedAdminOrdersRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAccountRoute: AuthenticatedAccountRoute,
+  AuthenticatedAdminCustomersRoute: AuthenticatedAdminCustomersRoute,
   AuthenticatedAdminOrdersRoute: AuthenticatedAdminOrdersRoute,
 }
 
@@ -453,6 +516,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   QualityRoute: QualityRoute,
   ResearchUseOnlyRoute: ResearchUseOnlyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ReturnPolicyRoute: ReturnPolicyRoute,
   ShippingPolicyRoute: ShippingPolicyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

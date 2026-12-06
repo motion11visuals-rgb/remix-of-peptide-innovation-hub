@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BRAND } from "@/lib/products";
 import { CartButton } from "./CartSheet";
+import { useAuth } from "@/lib/auth";
 const mark = { url: "/images/synthesia_mark.png" };
 
 const NAV = [
@@ -28,6 +29,7 @@ export function Logo() {
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const { user, ready } = useAuth();
   return (
     <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-xl">
       <div className="border-b bg-surface pt-3">
@@ -50,6 +52,11 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-3">
+          {ready && (
+            <Button asChild variant="ghost" size="sm" aria-label={user ? "My account" : "Customer sign in"}>
+              <Link to={user ? "/account" : "/auth"}><UserRound /><span className="hidden sm:inline">{user ? "Account" : "Sign in"}</span></Link>
+            </Button>
+          )}
           <Button asChild variant="gold" size="sm" className="hidden md:inline-flex">
             <Link to="/products">Shop peptides</Link>
           </Button>

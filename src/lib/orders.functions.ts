@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { normalizeProof, orderFieldsSchema, orderItemSchema, priceOrder, validateProof } from "./order-logic";
 import { stockProblem } from "./inventory-logic";
+import { optionalCustomerId } from "./order-auth";
 
 type SubmitResult = { ok: true; orderRef: string; subtotal: number; shipping: number; total: number; emailStatus: "sent" | "suppressed" | "unavailable" } | { ok: false; error: string };
 
@@ -76,7 +77,9 @@ export const submitOrder = createServerFn({ method: "POST" })
       return { ok: false, error: "We couldn't upload your screenshot. Please try again." };
     }
 
+    const customerId = await optionalCustomerId();
     const insert = await supabaseAdmin.from("orders").insert({
+      user_id: customerId,
       order_ref: f.orderRef,
       customer_name: f.customerName,
       email: f.email.toLowerCase(),
@@ -111,6 +114,11 @@ export const submitOrder = createServerFn({ method: "POST" })
             ? "Some USA vials just sold out or there are fewer left than requested. Please update your cart."
             : "We couldn't save your order. Please try again.",
       };
+    }
+
+    if (customerId) {
+      const completed = await supabaseAdmin.from("checkout_reminders").update({ status: "ordered", completed_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("user_id", customerId).eq("status", "started");
+      if (completed.error) console.error("checkout completion update failed", { code: completed.error.code });
     }
 
     let emailStatus: "sent" | "suppressed" | "unavailable" = "unavailable";

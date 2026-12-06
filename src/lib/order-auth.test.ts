@@ -3,10 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(), createClient: vi.fn(), request: vi.fn(),
 }));
-vi.mock("@tanstack/react-start", () => ({ createMiddleware: () => ({ server: (handler: unknown) => handler }) }));
+vi.mock("@tanstack/react-start", () => ({ createMiddleware: () => ({ server: (handler: unknown) => handler }), createServerOnlyFn: (handler: unknown) => handler }));
 vi.mock("@tanstack/react-start/server", () => ({ getRequest: mocks.request }));
 vi.mock("@supabase/supabase-js", () => ({ createClient: mocks.createClient }));
-import { orderAuthConfig, requireOrderAuth } from "./order-auth";
+import { optionalCustomerId, orderAuthConfig, requireOrderAuth } from "./order-auth";
 
 describe("order sign-in verification", () => {
   beforeEach(() => {
@@ -51,6 +51,18 @@ describe("order sign-in verification", () => {
     await expect(handler({ next })).rejects.toThrow("sign-in has expired");
     expect(mocks.createClient).not.toHaveBeenCalled();
     expect(next).not.toHaveBeenCalled();
+  });
+  it("keeps checkout public for guests without an authorization token", async () => {
+    mocks.request.mockReturnValue(new Request("https://store.example/checkout"));
+    await expect(optionalCustomerId()).resolves.toBeNull();
+    expect(mocks.createClient).not.toHaveBeenCalled();
+  });
+  it("does not attach an expired customer identity to an order", async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: null }, error: { message: "Invalid JWT" } });
+    await expect(optionalCustomerId()).resolves.toBeNull();
+  });
+  it("returns only a verified signed-in customer ID", async () => {
+    await expect(optionalCustomerId()).resolves.toBe("verified-owner");
   });
 });
 import { ordersDatabaseMismatch } from "./order-auth";

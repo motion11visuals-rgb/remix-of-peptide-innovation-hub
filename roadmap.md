@@ -1,4 +1,8 @@
 # Requested updates
+- [x] Add customer sign-up/sign-in, account contact details, and explicit promotion/reminder permissions; verified with a temporary customer account.
+- [x] Add an owner-only customer list with email, phone, permissions, and unfinished checkout details; verified with a temporary owner account.
+- [x] Provide the customer-account database setup for the owner's separate Vercel-connected database; automatic reminders are paused for now, and the owner will text customers manually.
+- [ ] Activate customer accounts on the Vercel website — blocked on the owner running synthesia-customer-accounts-setup.sql in the separate database and redeploying Vercel.
 - [x] Decrease USA vial stock atomically for saved orders and show live counts; verified a two-vial order changes Reta from 10 to 8 and restored test stock to 10.
 - [ ] Activate live inventory on the separate Vercel database — blocked on the owner running usa-live-inventory-setup.sql in that database and redeploying Vercel.
 - [x] Update order reads and approvals to verify the owner's token with getUser against the browser's paired connection; token/configuration regression tests pass.

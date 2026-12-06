@@ -43,6 +43,13 @@
       "when": 1796358397818,
       "tag": "0005_persist_order_sale_discount",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796526361603,
+      "tag": "0006_customer_accounts_and_checkout_reminders",
+      "breakpoints": true
     }
   ]
 }

@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      checkout_reminders: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          email_reminder_sent_at: string | null
+          id: string
+          items: NonNullable<Json>
+          sms_reminder_sent_at: string | null
+          status: string
+          subtotal: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          email_reminder_sent_at?: string | null
+          id?: string
+          items: NonNullable<Json>
+          sms_reminder_sent_at?: string | null
+          status?: string
+          subtotal: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          email_reminder_sent_at?: string | null
+          id?: string
+          items?: NonNullable<Json>
+          sms_reminder_sent_at?: string | null
+          status?: string
+          subtotal?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkout_reminders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       marketing_signups: {
         Row: {
           consented_at: string
@@ -65,6 +113,7 @@ export type Database = {
           status: string
           subtotal: number
           total: number | null
+          user_id: string | null
           zip: string
         }
         ComputedFields: never
@@ -93,6 +142,7 @@ export type Database = {
           status?: string
           subtotal: number
           total?: number | null
+          user_id?: string | null
           zip: string
         }
         Update: {
@@ -120,7 +170,59 @@ export type Database = {
           status?: string
           subtotal?: number
           total?: number | null
+          user_id?: string | null
           zip?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          checkout_email_reminders_opt_in: boolean
+          checkout_sms_reminders_opt_in: boolean
+          created_at: string
+          email: string | null
+          full_name: string | null
+          phone: string | null
+          preferences_updated_at: string
+          promotions_email_opt_in: boolean
+          promotions_sms_opt_in: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checkout_email_reminders_opt_in?: boolean
+          checkout_sms_reminders_opt_in?: boolean
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          phone?: string | null
+          preferences_updated_at?: string
+          promotions_email_opt_in?: boolean
+          promotions_sms_opt_in?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          checkout_email_reminders_opt_in?: boolean
+          checkout_sms_reminders_opt_in?: boolean
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          phone?: string | null
+          preferences_updated_at?: string
+          promotions_email_opt_in?: boolean
+          promotions_sms_opt_in?: boolean
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

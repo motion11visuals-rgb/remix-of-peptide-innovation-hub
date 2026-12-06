@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Customer accounts use the root AuthProvider and the existing verified-bearer middleware; private profiles hold contact details and separate promotion/reminder permissions, owner customer lists require has_role, and manual follow-up is used until an automatic messaging provider is explicitly connected.
 - Order confirmation emails send synchronously through the managed template helper only after submitOrder saves the order, with event-based deduplication and a five-per-recipient/hour cap derived from existing orders; email failures never undo an order, and no email queue or tables are created.
 - Product search metadata and per-size structured offers are derived from the catalog in `src/lib/product-seo.ts` so search prices and availability stay aligned with shopping pages; use the verified final HTTPS origin from `src/lib/site-url.ts` for page URLs.
 - Product catalog lives in a single static data module (`src/lib/products.ts`); pages read from it so adding a product needs no route changes.

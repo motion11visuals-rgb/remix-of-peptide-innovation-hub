@@ -1,11 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { listOrders, setOrderStatus } from "@/lib/admin.functions";
 import { statusLabel } from "@/lib/order-status";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/orders")({
@@ -18,7 +18,7 @@ type Item = { name?: string; slug?: string; size?: string; qty?: number };
 
 function OrdersPage() {
   const fetchOrders = useServerFn(listOrders);
-  const navigate = useNavigate();
+  const { signOut } = useAuth();
   const updateStatus = useServerFn(setOrderStatus);
   const qc = useQueryClient();
   const { data, isLoading, error } = useQuery({ queryKey: ["admin-orders"], queryFn: () => fetchOrders() });
@@ -30,15 +30,14 @@ function OrdersPage() {
     },
     onError: (e) => toast.error(`Couldn't update order: ${e instanceof Error ? e.message : "unknown error"}`),
   });
-  async function signOut() {
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
-  }
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <div className="flex items-center justify-between mb-6">
         <h1 className="font-heading text-3xl">Orders</h1>
-        <Button variant="outline" onClick={signOut}>Sign out</Button>
+        <div className="flex gap-2">
+          <Button asChild variant="goldOutline"><Link to="/admin/customers">Customers</Link></Button>
+          <Button variant="outline" onClick={() => void signOut()}>Sign out</Button>
+        </div>
       </div>
       {isLoading && <p>Loading…</p>}
       {error && <p role="alert" className="text-destructive">Couldn't load orders: {error instanceof Error ? error.message : "unknown error"}</p>}

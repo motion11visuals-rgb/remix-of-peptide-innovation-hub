@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { inventoryOptions, useInventory } from "@/lib/inventory";
 import { stockProblem } from "@/lib/inventory-logic";
 import { Check, CheckCircle2, Copy, ImageUp, Loader2, ShieldCheck, X } from "lucide-react";
@@ -18,6 +18,8 @@ import { lineDetails } from "@/lib/cart-logic";
 import { isKitSlug, WAREHOUSE_SHIPPING_LABEL } from "@/lib/china-warehouse";
 import { generateOrderRef, normalizeProof, validateProof } from "@/lib/order-logic";
 import { submitOrder } from "@/lib/orders.functions";
+import { getMyProfile, recordCheckoutStart } from "@/lib/customers.functions";
+import { useAuth } from "@/lib/auth";
 import { PAYMENT_METHODS, type PaymentMethodId } from "@/lib/payments";
 import { BRAND, formatPrice } from "@/lib/products";
 import { cn } from "@/lib/utils";
@@ -67,8 +69,12 @@ function CopyField({ value, display }: { value: string; display: string }) {
 function Checkout() {
   const cart = useCart();
   const queryClient = useQueryClient();
+  const { user, ready: authReady } = useAuth();
   const stockError = stockProblem(cart.lines, useInventory());
   const send = useServerFn(submitOrder);
+  const fetchProfile = useServerFn(getMyProfile);
+  const saveCheckoutStart = useServerFn(recordCheckoutStart);
+  const { data: profile } = useQuery({ queryKey: ["my-profile", user?.id], queryFn: () => fetchProfile(), enabled: Boolean(user) });
   const [orderRef, setOrderRef] = useState("");
   const [method, setMethod] = useState<PaymentMethodId>("zelle");
   const [proof, setProof] = useState<File | null>(null);
@@ -77,6 +83,9 @@ function Checkout() {
   const [proofError, setProofError] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [termsAgreed, setTermsAgreed] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [org, setOrg] = useState("");
   const [affiliation, setAffiliation] = useState("");
   const [coupon, setCoupon] = useState("");
@@ -93,6 +102,23 @@ function Checkout() {
   useEffect(() => {
     setOrderRef(generateOrderRef());
   }, []);
+
+  useEffect(() => {
+    if (!profile) return;
+    setCustomerName(profile.full_name ?? "");
+    setEmail(profile.email ?? "");
+    setPhone(profile.phone ?? "");
+  }, [profile]);
+
+  useEffect(() => {
+    if (!user || !cart.ready || cart.lines.length === 0 || done) return;
+    const timeout = window.setTimeout(() => {
+      void saveCheckoutStart({ data: { items: cart.lines } }).catch((error: unknown) => {
+        console.error("checkout start could not be saved", error instanceof Error ? error.message : "unknown error");
+      });
+    }, 500);
+    return () => window.clearTimeout(timeout);
+  }, [user, cart.ready, cart.lines, done, saveCheckoutStart]);
 
   useEffect(() => {
     if (!proof) {
@@ -214,6 +240,8 @@ function Checkout() {
     <div className="mx-auto max-w-7xl px-6 pt-16">
       <p className="eyebrow">Checkout</p>
       <h1 className="mt-3 text-5xl font-semibold text-foreground">Complete your order</h1>
+      {authReady && !user && <p className="mt-4 rounded-md border bg-surface p-3 text-sm text-muted-foreground">Have an account? <Link to="/auth" className="text-primary underline">Sign in</Link> to save your contact details and choose checkout reminders. Guest checkout is still available.</p>}
+      {user && <p className="mt-4 text-sm text-muted-foreground">Signed in as {user.email}</p>}
       {stockError && <p role="alert" className="mt-6 text-sm font-semibold text-destructive">{stockError} <Link to="/products" className="underline">Return to catalog</Link></p>}
 
       <form onSubmit={onSubmit} className="mt-12 grid gap-12 lg:grid-cols-5">
@@ -227,15 +255,15 @@ function Checkout() {
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="customerName">Full name</Label>
-                <Input id="customerName" name="customerName" required autoComplete="name" />
+                <Input id="customerName" name="customerName" required autoComplete="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" name="email" type="email" required autoComplete="email" />
+                <Input id="email" name="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="phone">Phone (optional)</Label>
-                <Input id="phone" name="phone" type="tel" autoComplete="tel" />
+                <Input id="phone" name="phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="organization">Institution / lab</Label>
