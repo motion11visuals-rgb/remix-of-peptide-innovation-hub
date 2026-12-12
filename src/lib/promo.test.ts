@@ -1,13 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { orderTotals, saleDiscount, PROCESSING_FEE, salePrice as salePriceFn, freeGhkVialsLeft } from "./store-policy";
+import { orderTotals, saleDiscount, PROCESSING_FEE, salePrice as salePriceFn, freeGhkVialsLeft, SALE_ENDS_AT, saleActive } from "./store-policy";
 import { priceOrder } from "./order-logic";
 import { getKit } from "./china-warehouse";
 import { getProduct } from "./products";
 
-const during = new Date("2026-11-26T12:00:00Z");
-const after = new Date("2026-12-06T00:00:00Z");
+const during = new Date("2026-12-12T02:01:00Z");
+const after = new Date("2026-12-22T02:01:00Z");
 
 describe("Black Friday sale", () => {
+  it("extends the countdown for ten days to December 22", () => {
+    expect(SALE_ENDS_AT.toISOString()).toBe("2026-12-22T02:01:00.000Z");
+    expect(SALE_ENDS_AT.getTime() - during.getTime()).toBe(10 * 24 * 60 * 60 * 1000);
+    expect(saleActive(new Date("2026-12-22T02:00:59Z"))).toBe(true);
+    expect(saleActive(after)).toBe(false);
+  });
+  it("discounts mixed warehouse orders and retains both shipping charges", () => {
+    const priced = priceOrder([
+      { slug: "synthesia-h2o", size: "10 mL", qty: 10 },
+      { slug: "cw-synthesia-h2o", size: getKit("cw-synthesia-h2o")!.sizes[0]!.label, qty: 10 },
+    ], during);
+    expect(priced).toMatchObject({ subtotal: 440, discount: 167.5, shipping: 44, processingFee: 2.99, total: 319.49 });
+  });
   it("takes 50% off US catalog items", () => expect(saleDiscount(100, 0, during)).toBe(50));
   it("takes 35% off China warehouse kits", () => expect(saleDiscount(0, 200, during)).toBe(70));
   it("ends after 10 days", () => expect(saleDiscount(100, 200, after)).toBe(0));

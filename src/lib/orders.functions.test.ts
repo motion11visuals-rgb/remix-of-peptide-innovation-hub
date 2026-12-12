@@ -4,7 +4,7 @@ import { MAX_PROOF_BYTES } from "./order-logic";
 import { POLICY_VERSION } from "./store-policy";
 
 import { beforeAll as __ba, afterAll as __aa, vi as __vi } from "vitest";
-__ba(() => { __vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-10T00:00:00Z") }); });
+__ba(() => { __vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-01T00:00:00Z") }); });
 __aa(() => { __vi.useRealTimers(); });
 
 

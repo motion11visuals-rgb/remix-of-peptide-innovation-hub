@@ -37,7 +37,7 @@ export function isPolicyPath(path: string) {
   return POLICY_LINKS.some((link) => link.to === path.replace(/\/$/, ""));
 }
 /** Black Friday sale (automatic, no code): 50% off US catalog items, 35% off China warehouse kits, for 10 days. No free shipping while it runs. */
-export const SALE_ENDS_AT = new Date("2026-12-05T19:30:00Z");
+export const SALE_ENDS_AT = new Date("2026-12-22T02:01:00Z");
 export const US_SALE_RATE = 0.5;
 export const WAREHOUSE_SALE_RATE = 0.35;
 export function saleActive(now: Date = new Date()): boolean {
