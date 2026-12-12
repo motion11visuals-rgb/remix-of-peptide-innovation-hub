@@ -12,9 +12,9 @@ describe("stock", () => {
   ])("%s has %i USA vials left", (slug, count) => {
     expect(PRODUCTS.find((p) => p.slug === slug)?.vialsLeft).toBe(count);
   });
-  it("only Retatrutide, Tirzepatide, GHK-Cu, HGH and Semax are in stock", () => {
+  it("keeps the available USA catalog products in stock", () => {
     const inStock = PRODUCTS.filter((p) => !isSoldOut(p)).map((p) => p.slug).sort();
-    expect(inStock).toEqual(["ghk-cu", "hgh", "lipo-c-b12", "mots-c", "retatrutide", "semax", "synthesia-h2o", "tirzepatide"]);
+    expect(inStock).toEqual(["ghk-cu", "glutathione", "hgh", "lipo-c-b12", "mots-c", "retatrutide", "semax", "synthesia-h2o", "tirzepatide"]);
   });
 
   it("in-stock peptides come in 5, 10 and 20 mg", () => {
@@ -26,6 +26,11 @@ describe("stock", () => {
 });
 
 describe("confirmed prices", () => {
+  it("Glutathione is available in a 600 mg vial at $34.99", () => {
+    const product = PRODUCTS.find((p) => p.slug === "glutathione");
+    expect(product?.sizes).toEqual([{ label: "600 mg", price: 34.99 }]);
+    expect(product && isSizeAvailable(product, "600 mg")).toBe(true);
+  });
   const price = (slug: string, size: string) => PRODUCTS.find((p) => p.slug === slug)?.sizes.find((s) => s.label === size)?.price;
   it("Retatrutide is $35/$50/$95", () => expect([price("retatrutide", "5 mg"), price("retatrutide", "10 mg"), price("retatrutide", "20 mg")]).toEqual([35, 50, 95]));
   it("Tirzepatide 5 mg $29.99, 10 mg $50, 20 mg $85", () => expect([price("tirzepatide", "5 mg"), price("tirzepatide", "10 mg"), price("tirzepatide", "20 mg")]).toEqual([29.99, 50, 85]));

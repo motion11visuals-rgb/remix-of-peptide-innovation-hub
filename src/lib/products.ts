@@ -27,6 +27,22 @@ export type Product = {
 
 export const PRODUCTS: Product[] = [
   {
+    slug: "glutathione",
+    name: "Glutathione",
+    fullName: "Glutathione",
+    category: "Recovery",
+    summary: "600 mg research compound from the USA Warehouse.",
+    description: "Glutathione supplied in a 600 mg vial from the USA Warehouse, exclusively for in-vitro laboratory research. Not for human or veterinary use. Facility COA available on request.",
+    sequence: "See facility COA",
+    formula: "See facility COA",
+    molecularWeight: "See facility COA",
+    cas: "See facility COA",
+    purity: "See facility COA",
+    form: "600 mg vial",
+    sizes: [{ label: "600 mg", price: 34.99 }],
+    featured: true,
+  },
+  {
     slug: "retatrutide",
     vialsLeft: 10,
     name: "GLP-RT",

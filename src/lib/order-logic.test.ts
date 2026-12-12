@@ -8,6 +8,12 @@ __aa(() => { __vi.useRealTimers(); });
 
 
 describe("checkout order rules", () => {
+  it("prices a Glutathione 600 mg USA vial at $34.99", () => {
+    const priced = priceOrder([{ slug: "glutathione", size: "600 mg", qty: 1 }]);
+    expect(priced?.subtotal).toBe(34.99);
+    expect(priced?.shipping).toBe(9);
+    expect(priced?.total).toBe(46.98);
+  });
   it("charges a flat $2.99 processing fee with no lab-tools item", () => {
     const items = [{ slug: "retatrutide", size: "5 mg", qty: 1 }];
     const priced = priceOrder(items);
