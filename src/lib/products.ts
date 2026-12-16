@@ -27,6 +27,23 @@ export type Product = {
 
 export const PRODUCTS: Product[] = [
   {
+    slug: "tesamorelin",
+    name: "Tesamorelin",
+    fullName: "Tesamorelin (GHRH Analogue)",
+    category: "Growth Hormone",
+    summary: "44-amino-acid growth hormone-releasing hormone analogue.",
+    description:
+      "A synthetic 44-amino-acid analogue of growth hormone-releasing hormone with an N-terminal trans-3-hexenoyl modification, supplied for in-vitro laboratory research. Supplied as a lyophilized powder. Not for human or veterinary use.",
+    sequence: "44-amino-acid GHRH analogue with N-terminal trans-3-hexenoyl modification",
+    formula: "C221H366N72O67S",
+    molecularWeight: "5135.9 g/mol",
+    cas: "218949-48-5",
+    purity: "≥ 99%",
+    form: "Lyophilized powder",
+    sizes: [{ label: "5 mg", price: 35 }],
+    featured: true,
+  },
+  {
     slug: "glutathione",
     name: "Glutathione",
     fullName: "Glutathione",

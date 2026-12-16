@@ -14,7 +14,7 @@ describe("stock", () => {
   });
   it("keeps the available USA catalog products in stock", () => {
     const inStock = PRODUCTS.filter((p) => !isSoldOut(p)).map((p) => p.slug).sort();
-    expect(inStock).toEqual(["ghk-cu", "glutathione", "hgh", "lipo-c-b12", "mots-c", "retatrutide", "semax", "synthesia-h2o", "tirzepatide"]);
+    expect(inStock).toEqual(["ghk-cu", "glutathione", "hgh", "lipo-c-b12", "mots-c", "retatrutide", "semax", "synthesia-h2o", "tesamorelin", "tirzepatide"]);
   });
 
   it("in-stock peptides come in 5, 10 and 20 mg", () => {
@@ -26,6 +26,11 @@ describe("stock", () => {
 });
 
 describe("confirmed prices", () => {
+  it("Tesamorelin is available in a 5 mg vial at $35", () => {
+    const product = PRODUCTS.find((p) => p.slug === "tesamorelin");
+    expect(product?.sizes).toEqual([{ label: "5 mg", price: 35 }]);
+    expect(product && isSizeAvailable(product, "5 mg")).toBe(true);
+  });
   it("Glutathione is available in a 600 mg vial at $34.99", () => {
     const product = PRODUCTS.find((p) => p.slug === "glutathione");
     expect(product?.sizes).toEqual([{ label: "600 mg", price: 34.99 }]);

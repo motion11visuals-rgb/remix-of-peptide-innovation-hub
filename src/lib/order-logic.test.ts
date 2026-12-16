@@ -8,6 +8,13 @@ __aa(() => { __vi.useRealTimers(); });
 
 
 describe("checkout order rules", () => {
+  it("prices a Tesamorelin 5 mg USA vial at $35", () => {
+    const priced = priceOrder([{ slug: "tesamorelin", size: "5 mg", qty: 1 }]);
+    expect(priced?.subtotal).toBe(35);
+    expect(priced?.shipping).toBe(9);
+    expect(priced?.processingFee).toBe(2.99);
+    expect(priced?.total).toBe(46.99);
+  });
   it("prices a Glutathione 600 mg USA vial at $34.99", () => {
     const priced = priceOrder([{ slug: "glutathione", size: "600 mg", qty: 1 }]);
     expect(priced?.subtotal).toBe(34.99);
